@@ -191,24 +191,31 @@ export default function Jobs({ showToast }) {
     })
 
   const bulkAccept = async job => {
-    const ids = [...selectedApps].filter(id =>
-      apps.some(a => a.id === id && a.job_id === job.id)
-    )
-    if (!ids.length) return
-    run(async () => {
-      const toAccept = apps.filter(a => ids.includes(a.id))
-      for (const a of toAccept) {
-        const c = clean({ name: a.name, role: job.title, score: 0, source: 'Career Site' })
-        await db.from('candidates').upsert({ ...c, id: a.id })
-      }
-      const r = await db.from('applications').delete().in('id', ids)
-      if (!r.error) {
-        showToast(`${ids.length} lamaran diterima ke Pipeline`)
-        setSelectedApps(new Set())
-      }
-      return r
-    })
-  }
+  const ids = [...selectedApps].filter(id =>
+    apps.some(a => a.id === id && a.job_id === job.id)
+  )
+  if (!ids.length) return
+  run(async () => {
+    const toAccept = apps.filter(a => ids.includes(a.id))
+    const succeeded = []
+    for (const a of toAccept) {
+      const c = clean({ name: a.name, role: job.title, score: 0, source: 'Career Site' })
+      const up = await db.from('candidates').upsert({ ...c, id: a.id })
+      if (!up.error) succeeded.push(a.id)
+    }
+    if (!succeeded.length) return { error: true }
+    const r = await db.from('applications').delete().in('id', succeeded)
+    if (!r.error) {
+      const failed = ids.length - succeeded.length
+      showToast(
+        `${succeeded.length} lamaran diterima ke Pipeline${failed ? ` (${failed} gagal)` : ''}`
+      )
+      setSelectedApps(new Set())
+    }
+    return r
+  })
+}
+
 
   const copy = id => {
     navigator.clipboard
