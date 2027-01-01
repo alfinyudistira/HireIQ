@@ -15,8 +15,22 @@ export default function Analytics({ list }) {
         </section>
         <section aria-label="Sumber kandidat">
           <h3>Kualitas sumber</h3>
-          <table><thead><tr><th>Sumber</th><th>Jumlah</th><th>Skor rata-rata</th><th>Diterima</th></tr></thead>
-            <tbody>{a.sources.map(s => <tr key={s.source}><td>{s.source}</td><td>{s.total}</td><td>{s.avg}</td><td>{s.hired}</td></tr>)}</tbody></table>
+          <table>
+            <thead><tr><th>Sumber</th><th>Jumlah</th><th>Skor rata-rata</th><th>Diterima</th></tr></thead>
+            <tbody>
+              {a.sources.map(s => (
+                <tr key={s.source}>
+                  <td>{s.source}</td>
+                  <td>{s.total}</td>
+                  <td>
+                    {s.rated > 0 ? s.avg : '—'}
+                    {s.unscored > 0 && <small style={{ display: 'block', opacity: 0.7 }}>{s.unscored} belum dinilai</small>}
+                  </td>
+                  <td>{s.hired}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </section>
         <section aria-label="Perlu tindakan">
           <h3>Perlu tindakan</h3>
