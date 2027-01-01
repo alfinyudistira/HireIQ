@@ -1,151 +1,1181 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
+  Legend, ResponsiveContainer, Cell,
+} from "recharts";
+import {
+  CheckCircle2, Lightbulb, Printer, TrendingUp, Clock,
+  RotateCcw, Copy, Check, FileJson, Target, Zap,
+  AlertTriangle, ArrowDown, Info, Sparkles, Calendar,
+} from "lucide-react";
 
-// ── FUNNEL ──
-export function FunnelChart() {
-  const [sourcing, setSourcing] = useState(15);
-  const [screening, setScreening] = useState(10);
-  const [interview, setInterview] = useState(15);
-  const [offer, setOffer] = useState(5);
-  const [hiresPerYear, setHiresPerYear] = useState(10);
+/* ─────────────── CONSTANTS ─────────────── */
+const STORAGE_KEY = "pulse_funnel_data";
 
-  // Algoritma Optimasi HireIQ
-  const optSourcing = Math.max(Math.round(sourcing * 0.45), 3);
-  const optScreening = Math.max(Math.round(screening * 0.5), 2);
-  const optInterview = Math.max(Math.round(interview * 0.9), 5); // Interview dijaga ketat biar kualitas gak turun
-  const optOffer = Math.max(Math.round(offer * 0.6), 2);
+const STAGE_DEFS = [
+  { id: "sourcing", label: "Sourcing", max: 40, benchmark: 10, factor: 0.45, min: 3 },
+  { id: "screening", label: "Screening", max: 30, benchmark: 7, factor: 0.5, min: 2 },
+  { id: "interview", label: "Interviewing", max: 40, benchmark: 10, factor: 0.9, min: 5 },
+  { id: "offer", label: "Offer & Nego", max: 20, benchmark: 3, factor: 0.6, min: 2 },
+];
 
-  const currentTotal = sourcing + screening + interview + offer;
-  const optTotal = optSourcing + optScreening + optInterview + optOffer;
-  const efficiency = Math.round(((currentTotal - optTotal) / currentTotal) * 100);
+const INITIAL = {
+  sourcing: 15,
+  screening: 10,
+  interview: 15,
+  offer: 5,
+  hiresPerYear: 10,
+};
 
-  const data = [
-    { name: 'Sourcing', Current: sourcing, Optimized: optSourcing },
-    { name: 'Screening', Current: screening, Optimized: optScreening },
-    { name: 'Interview', Current: interview, Optimized: optInterview },
-    { name: 'Offer', Current: offer, Optimized: optOffer },
-  ];
+const COST_PER_HIRE_SAVED = 800; // USD
+const IDR_PER_HIRE_SAVED = 12_000_000; // Rp
 
-  const getAdvice = () => {
-    let advice = [];
-    if (sourcing > 10) advice.push(<li key="1"><strong style={{color:"var(--gold)"}}>Sourcing ({sourcing} days):</strong> Expand channels (e.g., global reach like MENA/APAC) and use automated parsing to cut this down to {optSourcing} days.</li>);
-    if (screening > 7) advice.push(<li key="2"><strong style={{color:"var(--gold)"}}>Screening ({screening} days):</strong> Implement <strong>Blind Screening</strong> and non-compensatory scoring rules. Filter out candidates failing critical hurdles instantly to reach {optScreening} days.</li>);
-    if (interview > 10) advice.push(<li key="3"><strong style={{color:"var(--gold)"}}>Interview ({interview} days):</strong> Standardize the 3-round process. Apply the <strong>No-Huddle Rule</strong>: use strict scoring rubrics to prevent endless deliberation.</li>);
-    if (offer > 3) advice.push(<li key="4"><strong style={{color:"var(--gold)"}}>Offer ({offer} days):</strong> Use transparent compensation models upfront to reduce negotiation ping-pong. Target: {optOffer} days.</li>);
-    
-    if(advice.length === 0) return <div style={{ color: "#74C476", padding: "1rem" }}>Your process is highly optimized! Maintain current standards.</div>;
-    return <ul style={{ paddingLeft: "1.2rem", margin: 0, display: "flex", flexDirection: "column", gap: "0.8rem", color: "var(--n-aaa)", fontSize: "0.85rem", lineHeight: 1.6 }}>{advice}</ul>;
+/* ─────────────── HELPERS ─────────────── */
+function readData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return INITIAL;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return INITIAL;
+    const out = { ...INITIAL };
+    STAGE_DEFS.forEach((s) => {
+      const v = Number(parsed[s.id]);
+      out[s.id] = Number.isFinite(v) ? Math.max(1, Math.min(s.max, v)) : INITIAL[s.id];
+    });
+    const h = Number(parsed.hiresPerYear);
+    out.hiresPerYear = Number.isFinite(h)
+      ? Math.max(1, Math.min(50, h))
+      : INITIAL.hiresPerYear;
+    return out;
+  } catch {
+    return INITIAL;
+  }
+}
+
+function computeOptimal(val, def) {
+  return Math.max(Math.round(val * def.factor), def.min);
+}
+
+function formatIDR(n) {
+  return `Rp ${n.toLocaleString("id-ID")}`;
+}
+
+function formatUSD(n) {
+  return `$${n.toLocaleString("en-US")}`;
+}
+
+/* ─────────────── ANIMATED NUMBER ─────────────── */
+function AnimatedNumber({ value, duration = 500, prefix = "", suffix = "", size = "md", decimals = 0 }) {
+  const reduce = useReducedMotion();
+  const [display, setDisplay] = useState(value);
+  const rafRef = useRef(null);
+  const prevRef = useRef(value);
+
+  useEffect(() => {
+    if (reduce || prevRef.current === value) {
+      setDisplay(value);
+      prevRef.current = value;
+      return;
+    }
+    const from = prevRef.current;
+    const to = value;
+    const start = performance.now();
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplay(from + (to - from) * eased);
+      if (t < 1) rafRef.current = requestAnimationFrame(tick);
+      else prevRef.current = to;
+    };
+    rafRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafRef.current);
+  }, [value, duration, reduce]);
+
+  const sizes = {
+    sm: "clamp(1.1rem, 2vw, 1.35rem)",
+    md: "clamp(1.4rem, 2.5vw, 1.75rem)",
+    lg: "clamp(2rem, 4vw, 2.8rem)",
   };
 
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} style={{ maxWidth: 1000, margin: "0 auto" }}>
-      <div style={{ marginBottom: "2rem" }}>
-        <p style={{ color: "var(--n-555)", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: "0.5rem" }}>Module 02 — Process Optimization</p>
-        <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(1.6rem, 4vw, 2.5rem)", color: "var(--n-f0eae0)", fontWeight: 700, margin: "0 0 1rem" }}>Hiring Efficiency Simulator</h2>
-        <p style={{ color: "var(--n-888)", lineHeight: 1.6, fontSize: "0.9rem", maxWidth: 700 }}>
-          Input your company's current recruitment timeline below. The system will simulate how the HireIQ framework (Blind Screening, Structured Rubrics, No-Huddle Rules) can compress your time-to-hire.
-        </p>
+    <span
+      style={{
+        fontFamily: "var(--font-mono)",
+        fontVariantNumeric: "tabular-nums",
+        fontSize: sizes[size],
+        fontWeight: 700,
+        lineHeight: 1.05,
+      }}
+    >
+      {prefix}
+      {decimals > 0 ? display.toFixed(decimals) : Math.round(display)}
+      {suffix}
+    </span>
+  );
+}
+
+/* ─────────────── SECTION HEADER ─────────────── */
+function SectionHeader({ icon: Icon, children }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 7,
+        color: "var(--gold)",
+        fontFamily: "var(--font-mono)",
+        fontSize: "0.7rem",
+        letterSpacing: "0.1em",
+        textTransform: "uppercase",
+        marginBottom: "1rem",
+        paddingBottom: "0.5rem",
+        borderBottom: "1px solid var(--border-subtle)",
+      }}
+    >
+      {Icon && <Icon size={14} strokeWidth={1.9} />}
+      <span>{children}</span>
+    </div>
+  );
+}
+
+/* ─────────────── CUSTOM TOOLTIP ─────────────── */
+function CustomTooltip({ active, payload, label }) {
+  if (!active || !payload?.length) return null;
+  const curr = payload.find((p) => p.dataKey === "Current");
+  const opt = payload.find((p) => p.dataKey === "Optimized");
+  const delta = curr && opt ? curr.value - opt.value : 0;
+  const pct = curr && curr.value > 0 ? Math.round((delta / curr.value) * 100) : 0;
+
+  return (
+    <div
+      style={{
+        background: "var(--surface-glass-strong)",
+        border: "1px solid var(--gold-border)",
+        borderRadius: 10,
+        padding: "10px 14px",
+        fontSize: "0.78rem",
+        color: "var(--n-f0eae0)",
+        backdropFilter: "blur(14px)",
+        WebkitBackdropFilter: "blur(14px)",
+        fontFamily: "var(--font-sans)",
+        boxShadow: "0 12px 28px rgba(0,0,0,0.4)",
+      }}
+    >
+      <strong style={{ color: "var(--gold)", display: "block", marginBottom: 6 }}>
+        {label}
+      </strong>
+      {curr && (
+        <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+          <span style={{ width: 8, height: 8, borderRadius: 2, background: "#6BAED6" }} />
+          <span>Your timeline: {curr.value}d</span>
+        </div>
+      )}
+      {opt && (
+        <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 2 }}>
+          <span style={{ width: 8, height: 8, borderRadius: 2, background: "#C8A97E" }} />
+          <span>HireIQ target: {opt.value}d</span>
+        </div>
+      )}
+      {delta > 0 && (
+        <div
+          style={{
+            marginTop: 6,
+            paddingTop: 6,
+            borderTop: "1px solid var(--border-subtle)",
+            color: "var(--ok-fg)",
+            fontWeight: 600,
+          }}
+        >
+          ↓ Save {delta}d ({pct}%)
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─────────────── STAGE SLIDER ─────────────── */
+function StageSlider({ def, value, optimal, onChange, isBottleneck }) {
+  const isAboveBenchmark = value > def.benchmark;
+  const barColor = isAboveBenchmark ? "var(--warn-fg)" : "var(--ok-fg)";
+  const benchmarkPct = (def.benchmark / def.max) * 100;
+
+  return (
+    <div
+      style={{
+        background: "var(--surface-glass)",
+        border: "1px solid var(--border-subtle)",
+        borderRadius: 12,
+        padding: "0.9rem 1rem",
+        transition: "border-color 0.25s ease",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: "0.45rem",
+        }}
+      >
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
+          <span style={{ color: "var(--n-f0eae0)", fontSize: "0.85rem", fontWeight: 500 }}>
+            {def.label}
+          </span>
+          {isBottleneck && (
+            <span
+              className="pd-badge"
+              data-tone="warn"
+              data-dot="false"
+              style={{ fontSize: "0.58rem", padding: "2px 6px" }}
+            >
+              Bottleneck
+            </span>
+          )}
+        </div>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
+          <span
+            style={{
+              color: barColor,
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.85rem",
+              fontWeight: 700,
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            {value}d
+          </span>
+          {value > optimal && (
+            <span
+              style={{
+                color: "var(--ok-fg)",
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.68rem",
+                opacity: 0.85,
+              }}
+              title={`HireIQ target: ${optimal}d`}
+            >
+              → {optimal}d
+            </span>
+          )}
+        </div>
       </div>
 
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "2rem", marginBottom: "2rem" }}>
-        {/* Kiri: Slider Input Perusahaan */}
-        <div style={{ flex: "1 1 300px", background: "var(--n-111)", border: "1px solid var(--n-1e1e1e)", borderRadius: 8, padding: "1.5rem" }}>
-          <h3 style={{ color: "var(--n-888)", fontFamily: "'DM Mono', monospace", fontSize: "0.8rem", textTransform: "uppercase", marginBottom: "1.5rem" }}>Your Current Timeline</h3>
-          <div style={{ display: "flex", flexDirection: "column", gap: "1.2rem" }}>
-            {[
-              { label: "Sourcing", val: sourcing, set: setSourcing, max: 40 },
-              { label: "Screening", val: screening, set: setScreening, max: 30 },
-              { label: "Interviewing", val: interview, set: setInterview, max: 40 },
-              { label: "Offer & Nego", val: offer, set: setOffer, max: 20 }
-            ].map(stage => (
-              <div key={stage.label}>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.4rem" }}>
-                  <span style={{ color: "var(--n-ddd)", fontSize: "0.8rem", fontWeight: 500 }}>{stage.label}</span>
-                  <span style={{ color: "var(--gold)", fontFamily: "'DM Mono', monospace", fontSize: "0.8rem", fontWeight: 700 }}>{stage.val} days</span>
-                </div>
-                <input type="range" min="1" max={stage.max} step="1" value={stage.val} onChange={e => stage.set(parseInt(e.target.value))} style={{ width: "100%", accentColor: "var(--n-555)", cursor: "pointer" }} />
-              </div>
-            ))}
-          </div>
-          
-          <div style={{ marginTop: "2rem", paddingTop: "1.5rem", borderTop: "1px solid var(--n-222)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-             <span style={{ color: "var(--n-666)", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem", textTransform: "uppercase" }}>Current Total</span>
-             <span style={{ color: "var(--n-f0eae0)", fontFamily: "'Playfair Display', serif", fontSize: "1.8rem", fontWeight: 700 }}>{currentTotal} <span style={{fontSize: "1rem", fontFamily: "'DM Mono', monospace", color: "var(--n-666)"}}>days</span></span>
-          </div>
-        </div>
-
-        {/* Kanan: Grafik Real-time */}
-        <div style={{ flex: "1 1 450px", background: "var(--n-111)", border: "1px solid var(--n-1e1e1e)", borderRadius: 8, padding: "1.5rem 1.5rem 1rem 0", height: 350 }}>
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--n-222)" vertical={false} />
-              <XAxis dataKey="name" stroke="var(--n-555)" tick={{ fill: 'var(--n-888)', fontSize: 11, fontFamily: "'DM Mono', monospace" }} axisLine={false} tickLine={false} />
-              <YAxis stroke="var(--n-555)" tick={{ fill: 'var(--n-555)', fontSize: 11, fontFamily: "'DM Mono', monospace" }} axisLine={false} tickLine={false} />
-              <Tooltip cursor={{ fill: 'var(--n-1a1a1a)' }} contentStyle={{ backgroundColor: 'var(--n-0d0d0d)', border: '1px solid var(--n-333)', borderRadius: '8px', color: 'var(--n-fff)', fontFamily: "'DM Mono', monospace", fontSize: '0.8rem' }} />
-              <Legend wrapperStyle={{ fontFamily: "'DM Mono', monospace", fontSize: '0.75rem', paddingTop: '10px' }} />
-              <Bar dataKey="Current" name="Your Timeline" fill="var(--n-2a2a2a)" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="Optimized" name="HireIQ Model" fill="#C8A97E" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+      <div style={{ position: "relative" }}>
+        <input
+          type="range"
+          min="1"
+          max={def.max}
+          step="1"
+          value={value}
+          aria-label={def.label}
+          aria-valuetext={`${value} days (benchmark ${def.benchmark} days)`}
+          onChange={(e) => onChange(parseInt(e.target.value, 10))}
+          style={{
+            width: "100%",
+            accentColor: barColor,
+            cursor: "pointer",
+            margin: 0,
+            position: "relative",
+            zIndex: 2,
+          }}
+        />
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            top: -2,
+            left: `calc(${benchmarkPct}% - 1px)`,
+            width: 2,
+            height: 20,
+            background: "var(--gold)",
+            borderRadius: 1,
+            opacity: 0.75,
+            pointerEvents: "none",
+            zIndex: 1,
+          }}
+        />
       </div>
 
-      {/* Bawah: AI Report & ROI */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "1.5rem" }}>
-        
-        {/* Kolom Report / Rekomendasi */}
-        <div style={{ background: "var(--n-0a0a0a)", border: "1px solid var(--n-1e1e1e)", borderRadius: 8, padding: "1.5rem", flex: 2 }}>
-          <div style={{ color: "var(--gold)", fontFamily: "'DM Mono', monospace", fontSize: "0.75rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "1rem", borderBottom: "1px solid var(--n-222)", paddingBottom: "0.5rem" }}>
-            [ STRATEGIC RECOMMENDATIONS ]
-          </div>
-          {getAdvice()}
-        </div>
-
-        {/* Kolom ROI Summary */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "1rem", flex: 1 }}>
-          <div style={{ background: "rgba(200, 169, 126, 0.05)", border: "1px solid rgba(200, 169, 126, 0.3)", borderRadius: 6, padding: "1.5rem", textAlign: "center", flex: 1, display: "flex", flexDirection: "column", justifyContent: "center" }}>
-            <div style={{ color: "var(--gold)", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "0.5rem" }}>New Optimized Target</div>
-            <div style={{ color: "var(--gold)", fontFamily: "'Playfair Display', serif", fontSize: "2.5rem", fontWeight: 700 }}>{optTotal} <span style={{ fontSize: "1rem", fontWeight: 400, fontFamily: "'DM Mono', monospace" }}>days</span></div>
-          </div>
-          <div style={{ background: "var(--n-111)", border: "1px solid var(--n-1e1e1e)", borderRadius: 6, padding: "1.5rem", textAlign: "center", flex: 1, display: "flex", flexDirection: "column", justifyContent: "center" }}>
-            <div style={{ color: "#74C476", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "0.5rem" }}>Efficiency Gain</div>
-            <div style={{ color: "#74C476", fontFamily: "'Playfair Display', serif", fontSize: "2.5rem", fontWeight: 700 }}>{efficiency}<span style={{ fontSize: "1.5rem", fontWeight: 400 }}>%</span></div>
-          </div>
-        </div>
-
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          marginTop: 4,
+          fontFamily: "var(--font-mono)",
+          fontSize: "0.65rem",
+          color: "var(--n-888)",
+        }}
+      >
+        <span>Benchmark: {def.benchmark}d</span>
+        <span style={{ color: isAboveBenchmark ? "var(--warn-fg)" : "var(--ok-fg)" }}>
+          {isAboveBenchmark
+            ? `+${value - def.benchmark}d over`
+            : value === def.benchmark
+              ? "✓ At benchmark"
+              : `-${def.benchmark - value}d under`}
+        </span>
       </div>
-      
-      <div style={{ background: "var(--n-111)", border: "1px solid #C8A97E", borderRadius: 8, padding: "1.5rem", marginTop: "2rem", textAlign: "center" }}>
-        <h3 style={{ color: "var(--gold)", fontFamily: "'DM Mono', monospace", fontSize: "0.85rem", textTransform: "uppercase", marginBottom: "1rem" }}>Financial Impact Simulator</h3>
-        <div style={{ display: "flex", flexDirection: "column", gap: "1rem", alignItems: "center" }}>
-          
-          <div style={{ width: "100%", maxWidth: "400px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.5rem" }}>
-              <span style={{ color: "var(--n-ddd)", fontSize: "0.8rem" }}>How many hires per year?</span>
-              <span style={{ color: "var(--gold)", fontWeight: "bold" }}>{hiresPerYear} Hires</span>
-            </div>
-            <input type="range" min="1" max="50" step="1" value={hiresPerYear} onChange={e => setHiresPerYear(parseInt(e.target.value))} style={{ width: "100%", accentColor: "#C8A97E", cursor: "pointer" }} />
-          </div>
-          
-          <div style={{ marginTop: "1rem" }}>
-            <div style={{ color: "var(--n-555)", fontSize: "0.75rem", marginBottom: "0.5rem", textTransform: "uppercase", letterSpacing: "0.05em" }}>Projected Annual Savings</div>
-            <div style={{ color: "var(--n-f0eae0)", fontFamily: "'Playfair Display', serif", fontSize: "2.5rem", fontWeight: 700 }}>
-              ${(hiresPerYear * 800).toLocaleString()} 
-              <span style={{ fontSize: "1.2rem", color: "var(--n-888)", display: "block", marginTop: "0.2rem", fontFamily: "'DM Mono', monospace" }}>(~Rp {(hiresPerYear * 12000000).toLocaleString("id-ID")})</span>
-            </div>
+    </div>
+  );
+}
+
+/* ─────────────── MAIN COMPONENT ─────────────── */
+export function FunnelChart() {
+  const reduce = useReducedMotion();
+  const [data, setData] = useState(readData);
+  const [copied, setCopied] = useState(false);
+  const copyTimer = useRef(null);
+
+  /* Persist */
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch {}
+  }, [data]);
+
+  /* Cleanup */
+  useEffect(
+    () => () => {
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+    },
+    []
+  );
+
+  /* Derived */
+  const derived = useMemo(() => {
+    const stages = STAGE_DEFS.map((def) => {
+      const current = data[def.id];
+      const optimal = computeOptimal(current, def);
+      const saved = current - optimal;
+      const isBottleneck = current - def.benchmark >= 5;
+      return {
+        def,
+        current,
+        optimal,
+        saved,
+        savedPct: current > 0 ? Math.round((saved / current) * 100) : 0,
+        isAbove: current > def.benchmark,
+        isBottleneck,
+      };
+    });
+
+    const currentTotal = stages.reduce((sum, s) => sum + s.current, 0);
+    const optTotal = stages.reduce((sum, s) => sum + s.optimal, 0);
+    const rawEfficiency =
+      currentTotal > 0
+        ? Math.round(((currentTotal - optTotal) / currentTotal) * 100)
+        : 0;
+    const efficiency = Math.max(0, rawEfficiency);
+    const alreadyOptimal = currentTotal <= optTotal;
+
+    const chartData = stages.map((s) => ({
+      name: s.def.label,
+      Current: s.current,
+      Optimized: s.optimal,
+      saved: s.saved,
+    }));
+
+    return {
+      stages,
+      currentTotal,
+      optTotal,
+      efficiency,
+      alreadyOptimal,
+      chartData,
+      bottleneckStage: stages.find((s) => s.isBottleneck),
+    };
+  }, [data]);
+
+  /* Handlers */
+  const setStage = useCallback((id, value) => {
+    setData((prev) => ({ ...prev, [id]: value }));
+  }, []);
+
+  const setHires = useCallback((value) => {
+    setData((prev) => ({ ...prev, hiresPerYear: value }));
+  }, []);
+
+  const reset = useCallback(() => {
+    setData(INITIAL);
+  }, []);
+
+  /* Savings calc */
+  const savingsUSD = data.hiresPerYear * COST_PER_HIRE_SAVED;
+  const savingsIDR = data.hiresPerYear * IDR_PER_HIRE_SAVED;
+
+  /* Recommendations */
+  const advice = useMemo(() => {
+    const arr = [];
+    derived.stages.forEach((s) => {
+      if (!s.isAbove) return;
+      const strategy = {
+        sourcing:
+          "Expand channels (APAC/MENA) and use automated resume parsing",
+        screening:
+          "Apply Blind Screening + non-compensatory rules — filter early",
+        interview:
+          "Standardize 3-round process with strict rubrics, prevent endless deliberation",
+        offer:
+          "Share transparent salary bands upfront to cut negotiation ping-pong",
+      }[s.def.id];
+      arr.push({
+        id: s.def.id,
+        label: s.def.label,
+        current: s.current,
+        target: s.optimal,
+        saved: s.saved,
+        text: strategy,
+      });
+    });
+    return arr;
+  }, [derived.stages]);
+
+  /* Copy report */
+  const copyReport = useCallback(async () => {
+    const lines = [
+      "HireIQ — Hiring Efficiency Report",
+      `Generated: ${new Date().toLocaleString("id-ID")}`,
+      "",
+      "── Current Timeline ──",
+      ...derived.stages.map(
+        (s) =>
+          `${s.def.label}: ${s.current}d → target ${s.optimal}d (save ${s.saved}d)`
+      ),
+      "",
+      "── Summary ──",
+      `Current total: ${derived.currentTotal} days`,
+      `Optimized target: ${derived.optTotal} days`,
+      `Efficiency gain: ${derived.alreadyOptimal ? "Already optimal" : derived.efficiency + "%"}`,
+      "",
+      "── Financial Impact ──",
+      `Hires per year: ${data.hiresPerYear}`,
+      `Projected savings: ${formatUSD(savingsUSD)} (${formatIDR(savingsIDR)})`,
+      "",
+      "── Recommendations ──",
+      ...advice.map((a) => `- ${a.label}: ${a.text} (${a.current}d → ${a.target}d)`),
+    ];
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      setCopied(true);
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopied(false), 2200);
+    } catch {}
+  }, [derived, data.hiresPerYear, advice, savingsUSD, savingsIDR]);
+
+  /* Export JSON */
+  const exportJSON = useCallback(() => {
+    const payload = {
+      generated: new Date().toISOString(),
+      input: data,
+      derived: {
+        stages: derived.stages.map((s) => ({
+          id: s.def.id,
+          current: s.current,
+          optimal: s.optimal,
+          saved: s.saved,
+          savedPct: s.savedPct,
+        })),
+        currentTotal: derived.currentTotal,
+        optTotal: derived.optTotal,
+        efficiency: derived.efficiency,
+        alreadyOptimal: derived.alreadyOptimal,
+      },
+      savings: {
+        hiresPerYear: data.hiresPerYear,
+        usd: savingsUSD,
+        idr: savingsIDR,
+      },
+      recommendations: advice,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "hireiq-funnel-analysis.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, [data, derived, savingsUSD, savingsIDR, advice]);
+
+  const iconBtn = { display: "inline-flex", alignItems: "center", gap: 7 };
+
+  /* ─────────────── RENDER ─────────────── */
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      style={{ maxWidth: 1040, margin: "0 auto" }}
+    >
+      {/* Header */}
+      <div style={{ marginBottom: "1.75rem" }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "flex-start",
+            flexWrap: "wrap",
+            gap: 12,
+          }}
+        >
+          <div>
+            <p
+              style={{
+                color: "var(--gold)",
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.7rem",
+                letterSpacing: "0.14em",
+                textTransform: "uppercase",
+                marginBottom: "0.4rem",
+                fontWeight: 600,
+              }}
+            >
+              Module 02 — Process Optimization
+            </p>
+            <h2
+              style={{
+                fontFamily: "var(--font-display)",
+                fontSize: "clamp(1.7rem, 4vw, 2.5rem)",
+                color: "var(--n-f0eae0)",
+                fontWeight: 600,
+                letterSpacing: "-0.02em",
+                margin: "0 0 0.4rem",
+              }}
+            >
+              Hiring Efficiency Simulator
+            </h2>
+            <p
+              style={{
+                color: "var(--n-999)",
+                lineHeight: 1.6,
+                fontSize: "0.9rem",
+                maxWidth: 700,
+                margin: 0,
+              }}
+            >
+              Input your current recruitment timeline to simulate how structured
+              rubrics and blind screening compress your time-to-hire.
+            </p>
           </div>
 
-          <p style={{ color: "var(--n-888)", fontSize: "0.8rem", maxWidth: "600px", lineHeight: 1.6, marginTop: "1rem" }}>
-            💡 <strong>How is this calculated?</strong> By cutting the process to 30 days and filtering bad candidates early (saving interviewers' time), the HireIQ method reduces average cost-per-hire from $3,200 to $2,400.
-          </p>
-
-          <button onClick={() => window.print()} style={{ marginTop: "1.5rem", background: "#C8A97E", border: "none", color: "#0D0D0D", padding: "0.8rem 2rem", borderRadius: 4, cursor: "pointer", fontFamily: "'DM Mono', monospace", fontSize: "0.8rem", fontWeight: "bold", textTransform: "uppercase" }}>
-            📄 Download / Print ROI Proposal
+          <button
+            type="button"
+            onClick={reset}
+            style={{
+              ...iconBtn,
+              padding: "7px 12px",
+              borderRadius: 10,
+              border: "1px solid var(--border-subtle)",
+              background: "var(--surface-glass)",
+              color: "var(--n-ccc)",
+              fontSize: "0.78rem",
+              fontWeight: 500,
+              cursor: "pointer",
+            }}
+            title="Reset ke nilai default"
+          >
+            <RotateCcw size={13} />
+            <span>Reset</span>
           </button>
         </div>
       </div>
 
+      {/* Main Grid: Sliders + Chart */}
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "1.25rem",
+          marginBottom: "1.25rem",
+        }}
+      >
+        {/* Sliders */}
+        <div
+          className="pd-card"
+          style={{ flex: "1 1 320px", display: "flex", flexDirection: "column" }}
+        >
+          <SectionHeader icon={Clock}>Your Current Timeline</SectionHeader>
+          <div style={{ display: "grid", gap: "0.85rem", flex: 1 }}>
+            {derived.stages.map((s) => (
+              <StageSlider
+                key={s.def.id}
+                def={s.def}
+                value={s.current}
+                optimal={s.optimal}
+                onChange={(v) => setStage(s.def.id, v)}
+                isBottleneck={s.isBottleneck}
+              />
+            ))}
+          </div>
+
+          <div
+            style={{
+              marginTop: "1.25rem",
+              paddingTop: "1rem",
+              borderTop: "1px solid var(--border-subtle)",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "baseline",
+            }}
+          >
+            <span
+              style={{
+                color: "var(--n-999)",
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.7rem",
+                textTransform: "uppercase",
+              }}
+            >
+              Current Total
+            </span>
+            <span
+              style={{
+                color: "var(--n-f0eae0)",
+                fontFamily: "var(--font-mono)",
+                fontSize: "1.75rem",
+                fontWeight: 700,
+                fontVariantNumeric: "tabular-nums",
+              }}
+            >
+              {derived.currentTotal}{" "}
+              <span
+                style={{ fontSize: "0.85rem", fontWeight: 500, color: "var(--n-999)" }}
+              >
+                days
+              </span>
+            </span>
+          </div>
+        </div>
+
+        {/* Chart */}
+        <div
+          className="pd-card"
+          style={{
+            flex: "1 1 460px",
+            height: 400,
+            display: "flex",
+            flexDirection: "column",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: "0.75rem",
+            }}
+          >
+            <div
+              style={{
+                color: "var(--n-f0eae0)",
+                fontSize: "0.85rem",
+                fontWeight: 600,
+              }}
+            >
+              Current vs HireIQ Target (Days)
+            </div>
+            {derived.bottleneckStage && (
+              <span
+                className="pd-badge"
+                data-tone="warn"
+                data-dot="false"
+                style={{ fontSize: "0.62rem" }}
+              >
+                <AlertTriangle size={11} />
+                Bottleneck: {derived.bottleneckStage.def.label}
+              </span>
+            )}
+          </div>
+          <div style={{ flex: 1, minHeight: 0 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={derived.chartData}
+                margin={{ top: 10, right: 10, left: -16, bottom: 0 }}
+              >
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="var(--border-subtle)"
+                  vertical={false}
+                />
+                <XAxis
+                  dataKey="name"
+                  tick={{
+                    fill: "var(--n-999)",
+                    fontSize: 11,
+                    fontFamily: "var(--font-mono)",
+                  }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  tick={{
+                    fill: "var(--n-888)",
+                    fontSize: 11,
+                    fontFamily: "var(--font-mono)",
+                  }}
+                  axisLine={false}
+                  tickLine={false}
+                  allowDecimals={false}
+                />
+                <Tooltip content={<CustomTooltip />} />
+                <Legend wrapperStyle={{ fontSize: "0.78rem", paddingTop: 8 }} />
+                <Bar
+                  dataKey="Current"
+                  name="Your Timeline"
+                  fill="#6BAED6"
+                  radius={[6, 6, 0, 0]}
+                />
+                <Bar
+                  dataKey="Optimized"
+                  name="HireIQ Model"
+                  fill="#C8A97E"
+                  radius={[6, 6, 0, 0]}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      {/* Recommendations + KPI */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))",
+          gap: "1.25rem",
+          marginBottom: "1.25rem",
+        }}
+      >
+        {/* Recommendations */}
+        <div className="pd-card">
+          <SectionHeader icon={Sparkles}>Strategic Recommendations</SectionHeader>
+          {advice.length === 0 ? (
+            <div
+              style={{
+                display: "flex",
+                gap: 10,
+                alignItems: "center",
+                color: "var(--ok-fg)",
+                fontSize: "0.88rem",
+                padding: "0.5rem 0",
+              }}
+            >
+              <CheckCircle2 size={18} />
+              <span>
+                Your process is already highly optimized! Maintain current standards.
+              </span>
+            </div>
+          ) : (
+            <ul
+              style={{
+                paddingLeft: "1.2rem",
+                margin: 0,
+                display: "grid",
+                gap: "0.75rem",
+                color: "var(--n-aaa)",
+                fontSize: "0.86rem",
+                lineHeight: 1.65,
+              }}
+            >
+              {advice.map((a, i) => (
+                <motion.li
+                  key={a.id}
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.3, delay: 0.05 * i }}
+                >
+                  <strong style={{ color: "var(--gold)" }}>
+                    {a.label} ({a.current}d → {a.target}d):
+                  </strong>{" "}
+                  {a.text}.
+                </motion.li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {/* KPI cards */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: "1rem",
+          }}
+        >
+          <div
+            className="pd-card"
+            style={{
+              borderColor: "var(--gold-border)",
+              background: "var(--gold-soft)",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+              textAlign: "center",
+            }}
+          >
+            <Clock
+              size={18}
+              style={{ color: "var(--gold)", margin: "0 auto 0.45rem" }}
+            />
+            <div
+              style={{
+                color: "var(--gold)",
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.65rem",
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+              }}
+            >
+              Optimized Target
+            </div>
+            <div
+              style={{
+                color: "var(--gold)",
+                marginTop: 6,
+                fontVariantNumeric: "tabular-nums",
+              }}
+            >
+              <AnimatedNumber value={derived.optTotal} suffix="d" size="md" />
+            </div>
+          </div>
+
+          <div
+            className="pd-card"
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+              textAlign: "center",
+            }}
+          >
+            <TrendingUp
+              size={18}
+              style={{ color: "var(--ok-fg)", margin: "0 auto 0.45rem" }}
+            />
+            <div
+              style={{
+                color: "var(--ok-fg)",
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.65rem",
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+              }}
+            >
+              Efficiency Gain
+            </div>
+            <div
+              style={{
+                color: "var(--ok-fg)",
+                marginTop: 6,
+                fontVariantNumeric: "tabular-nums",
+              }}
+            >
+              {derived.alreadyOptimal ? (
+                <span
+                  style={{
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "clamp(1.4rem, 2.5vw, 1.75rem)",
+                    fontWeight: 700,
+                  }}
+                >
+                  Optimal
+                </span>
+              ) : (
+                <AnimatedNumber
+                  value={derived.efficiency}
+                  suffix="%"
+                  size="md"
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Financial Impact Simulator */}
+      <div
+        className="pd-card"
+        style={{ borderColor: "var(--gold-border)", textAlign: "center" }}
+      >
+        <SectionHeader icon={Target}>Financial Impact Simulator</SectionHeader>
+
+        <div style={{ maxWidth: 420, margin: "0 auto" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              marginBottom: "0.45rem",
+            }}
+          >
+            <span style={{ color: "var(--n-f0eae0)", fontSize: "0.86rem" }}>
+              How many hires per year?
+            </span>
+            <span
+              style={{
+                color: "var(--gold)",
+                fontFamily: "var(--font-mono)",
+                fontWeight: 700,
+                fontVariantNumeric: "tabular-nums",
+              }}
+            >
+              {data.hiresPerYear} Hires
+            </span>
+          </div>
+          <input
+            type="range"
+            min="1"
+            max="50"
+            step="1"
+            aria-label="Hires per year"
+            value={data.hiresPerYear}
+            onChange={(e) => setHires(parseInt(e.target.value, 10))}
+            style={{ width: "100%", accentColor: "var(--gold)", cursor: "pointer" }}
+          />
+        </div>
+
+        <div style={{ marginTop: "1.4rem" }}>
+          <div
+            style={{
+              color: "var(--n-999)",
+              fontSize: "0.72rem",
+              fontFamily: "var(--font-mono)",
+              textTransform: "uppercase",
+              letterSpacing: "0.08em",
+            }}
+          >
+            Projected Annual Savings
+          </div>
+          <div
+            style={{
+              color: "var(--n-f0eae0)",
+              marginTop: 8,
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            <AnimatedNumber
+              value={savingsUSD}
+              prefix="$"
+              size="lg"
+            />
+          </div>
+          <div
+            style={{
+              color: "var(--gold)",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.95rem",
+              marginTop: 6,
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            (~{formatIDR(savingsIDR)})
+          </div>
+        </div>
+
+        {/* Breakdown per-hire */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
+            gap: 8,
+            maxWidth: 500,
+            margin: "1.25rem auto 0",
+          }}
+        >
+          <div
+            style={{
+              padding: "10px 12px",
+              borderRadius: 10,
+              background: "var(--surface-glass)",
+              border: "1px solid var(--border-subtle)",
+            }}
+          >
+            <div
+              style={{
+                fontSize: "0.65rem",
+                color: "var(--n-999)",
+                fontFamily: "var(--font-mono)",
+                textTransform: "uppercase",
+                letterSpacing: "0.06em",
+              }}
+            >
+              Per Hire
+            </div>
+            <div
+              style={{
+                fontSize: "1rem",
+                fontWeight: 700,
+                color: "var(--gold)",
+                fontFamily: "var(--font-mono)",
+                marginTop: 2,
+              }}
+            >
+              ${COST_PER_HIRE_SAVED}
+            </div>
+          </div>
+          <div
+            style={{
+              padding: "10px 12px",
+              borderRadius: 10,
+              background: "var(--surface-glass)",
+              border: "1px solid var(--border-subtle)",
+            }}
+          >
+            <div
+              style={{
+                fontSize: "0.65rem",
+                color: "var(--n-999)",
+                fontFamily: "var(--font-mono)",
+                textTransform: "uppercase",
+                letterSpacing: "0.06em",
+              }}
+            >
+              Hires/Yr
+            </div>
+            <div
+              style={{
+                fontSize: "1rem",
+                fontWeight: 700,
+                color: "var(--n-f0eae0)",
+                fontFamily: "var(--font-mono)",
+                marginTop: 2,
+              }}
+            >
+              {data.hiresPerYear}
+            </div>
+          </div>
+          <div
+            style={{
+              padding: "10px 12px",
+              borderRadius: 10,
+              background: "var(--gold-soft)",
+              border: "1px solid var(--gold-border)",
+            }}
+          >
+            <div
+              style={{
+                fontSize: "0.65rem",
+                color: "var(--gold)",
+                fontFamily: "var(--font-mono)",
+                textTransform: "uppercase",
+                letterSpacing: "0.06em",
+              }}
+            >
+              Total/Yr
+            </div>
+            <div
+              style={{
+                fontSize: "1rem",
+                fontWeight: 700,
+                color: "var(--gold)",
+                fontFamily: "var(--font-mono)",
+                marginTop: 2,
+              }}
+            >
+              {formatUSD(savingsUSD)}
+            </div>
+          </div>
+        </div>
+
+        <p
+          style={{
+            color: "var(--n-999)",
+            fontSize: "0.82rem",
+            maxWidth: 620,
+            lineHeight: 1.65,
+            margin: "1.2rem auto 1.4rem",
+            display: "flex",
+            gap: 8,
+            alignItems: "flex-start",
+            textAlign: "left",
+          }}
+        >
+          <Lightbulb
+            size={16}
+            style={{ color: "var(--gold)", marginTop: 3, flexShrink: 0 }}
+          />
+          <span>
+            <strong>How is this calculated?</strong> By compressing hiring toward 30
+            days and filtering unqualified applicants early, the HireIQ framework
+            reduces average cost-per-hire from $3,200 to $2,400 (saving $800/hire).
+          </span>
+        </p>
+
+        {/* Export actions */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+            gap: 8,
+            maxWidth: 620,
+            margin: "0 auto",
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => window.print()}
+            style={{
+              ...iconBtn,
+              justifyContent: "center",
+              background: "linear-gradient(125deg, #c8a97e, #ebd2aa)",
+              border: "none",
+              color: "#141210",
+              padding: "0.85rem 1.5rem",
+              borderRadius: 12,
+              cursor: "pointer",
+              fontFamily: "var(--font-sans)",
+              fontSize: "0.86rem",
+              fontWeight: 700,
+            }}
+          >
+            <Printer size={16} />
+            <span>Print / PDF</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={copyReport}
+            style={{
+              ...iconBtn,
+              justifyContent: "center",
+              background: "var(--surface-glass)",
+              border: "1px solid var(--border-subtle)",
+              color: copied ? "var(--ok-fg)" : "var(--n-ccc)",
+              padding: "0.85rem 1.5rem",
+              borderRadius: 12,
+              cursor: "pointer",
+              fontFamily: "var(--font-sans)",
+              fontSize: "0.86rem",
+              fontWeight: 600,
+            }}
+          >
+            {copied ? <Check size={16} /> : <Copy size={16} />}
+            <span>{copied ? "Tersalin" : "Salin Laporan"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={exportJSON}
+            style={{
+              ...iconBtn,
+              justifyContent: "center",
+              background: "var(--surface-glass)",
+              border: "1px solid var(--border-subtle)",
+              color: "var(--n-ccc)",
+              padding: "0.85rem 1.5rem",
+              borderRadius: 12,
+              cursor: "pointer",
+              fontFamily: "var(--font-sans)",
+              fontSize: "0.86rem",
+              fontWeight: 600,
+            }}
+          >
+            <FileJson size={16} />
+            <span>Export JSON</span>
+          </button>
+        </div>
+      </div>
     </motion.div>
   );
 }
