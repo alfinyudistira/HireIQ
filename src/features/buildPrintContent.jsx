@@ -1,4 +1,5 @@
 
+
 export function buildPrintContent(data, type) {
   if (type === "Candidate Evaluation" && data) {
     const allSkills = data.allSkills || [];
