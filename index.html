@@ -2,15 +2,257 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+    <!-- Primary Meta -->
     <title>HireIQ — Hiring Intelligence Platform</title>
-    <meta name="description" content="Interactive HR analytics platform built on HireIQ's science-backed hiring framework by Alfin Yudistira." />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+    <meta
+      name="description"
+      content="Science-backed hiring intelligence, candidate pipeline, and executive HR analytics platform by Alfin Yudistira."
+    />
+    <meta name="author" content="Alfin Yudistira" />
+    <meta
+      name="keywords"
+      content="HR analytics, hiring intelligence, recruitment, talent pipeline, people analytics, executive dashboard"
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://hire-iq-cyan.vercel.app/" />
+
+    <!-- Open Graph / Social Preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="HireIQ" />
+    <meta property="og:title" content="HireIQ — Hiring Intelligence Platform" />
+    <meta
+      property="og:description"
+      content="Science-backed hiring intelligence, candidate pipeline, and executive HR analytics."
+    />
+    <meta property="og:url" content="https://hire-iq-cyan.vercel.app/" />
+    <!-- Pastikan file public/og-cover.png (1200x630) sudah ada -->
+    <meta property="og:image" content="https://hire-iq-cyan.vercel.app/og-cover.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="HireIQ — Hiring Intelligence dashboard preview" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="HireIQ — Hiring Intelligence Platform" />
+    <meta
+      name="twitter:description"
+      content="Science-backed hiring intelligence, candidate pipeline, and executive HR analytics."
+    />
+    <meta name="twitter:image" content="https://hire-iq-cyan.vercel.app/og-cover.png" />
+
+    <!-- Theme & Mobile Web App -->
+    <meta name="theme-color" content="#0A0A0C" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F7F5F0" media="(prefers-color-scheme: light)" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="HireIQ" />
+    <meta name="msapplication-TileColor" content="#0A0A0C" />
+
+    <!-- Luxury Typography (Non-blocking) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      />
+    </noscript>
+
+    <!-- Bespoke SVG Brand Mark (Dark + Gold) -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230D0D0F'/><rect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23C8A97E' stroke-opacity='0.6' stroke-width='2'/><path d='M36 12L18 35h13l-3 17 18-23H33l3-17z' fill='%23E8C99A'/></svg>"
+    />
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#0D0D0D" />
+
+    <!-- Critical inline CSS (anti-FOUC) -->
+    <style>
+      :root {
+        --boot-bg: #0a0a0c;
+        --boot-fg: #f7f5f0;
+        --boot-gold: #c8a97e;
+        --boot-gold-hi: #e8c99a;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --boot-bg: #f7f4ef;
+          --boot-fg: #1c1917;
+          --boot-gold: #8c6428;
+          --boot-gold-hi: #b68942;
+        }
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--boot-bg);
+        color: var(--boot-fg);
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+      }
+      #root {
+        min-height: 100vh;
+      }
+
+      /* Elegant boot loader — auto-removed once React mounts */
+      #boot {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: var(--boot-bg);
+        z-index: 9999;
+        transition: opacity 0.4s ease;
+      }
+      #boot .wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      #boot .mark {
+        width: 50px;
+        height: 50px;
+        border-radius: 15px;
+        border: 1.5px solid var(--boot-gold);
+        display: grid;
+        place-items: center;
+        animation: boot-pulse 1.6s ease-in-out infinite;
+      }
+      #boot .mark svg {
+        width: 24px;
+        height: 24px;
+      }
+      #boot .bar {
+        margin-top: 18px;
+        width: 120px;
+        height: 2px;
+        background: rgba(200, 169, 126, 0.2);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      #boot .bar::after {
+        content: '';
+        display: block;
+        height: 100%;
+        width: 40%;
+        background: linear-gradient(90deg, transparent, var(--boot-gold-hi), transparent);
+        animation: boot-sweep 1.3s ease-in-out infinite;
+      }
+      @keyframes boot-pulse {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(200, 169, 126, 0.35);
+        }
+        50% {
+          box-shadow: 0 0 0 12px rgba(200, 169, 126, 0);
+        }
+      }
+      @keyframes boot-sweep {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(350%);
+        }
+      }
+      #boot.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot .mark,
+        #boot .bar::after {
+          animation: none;
+        }
+      }
+    </style>
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "HireIQ",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://hire-iq-cyan.vercel.app/",
+        "description": "Science-backed hiring intelligence, candidate pipeline, and executive HR analytics platform.",
+        "author": {
+          "@type": "Person",
+          "name": "Alfin Yudistira"
+        }
+      }
+    </script>
   </head>
+
   <body>
+    <div id="boot" aria-hidden="true">
+      <div class="wrap">
+        <div class="mark">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M36 12L18 35h13l-3 17 18-23H33l3-17z" fill="#E8C99A" />
+          </svg>
+        </div>
+        <div class="bar"></div>
+      </div>
+    </div>
+
     <div id="root"></div>
+
+    <noscript>
+      <div style="padding: 2rem; font-family: system-ui; text-align: center; color: #f7f5f0; background: #0a0a0c;">
+        <h1 style="font-family: 'Playfair Display', serif; color: #e8c99a;">HireIQ</h1>
+        <p>Please enable JavaScript to use the Hiring Intelligence Platform.</p>
+      </div>
+    </noscript>
+
     <script type="module" src="/src/main.jsx"></script>
+
+    <!-- Remove boot loader once React mounts -->
+    <script>
+      (function () {
+        var b = document.getElementById('boot');
+        var r = document.getElementById('root');
+        if (!b || !r) return;
+        var done = false;
+        var hide = function () {
+          if (done) return;
+          done = true;
+          b.classList.add('hidden');
+          setTimeout(function () {
+            b.remove();
+          }, 450);
+        };
+        if (r.childElementCount > 0) return hide();
+        setTimeout(hide, 5000);
+        var obs = new MutationObserver(function () {
+          if (r.childElementCount > 0) {
+            hide();
+            obs.disconnect();
+          }
+        });
+        obs.observe(r, { childList: true });
+      })();
+    </script>
   </body>
 </html>
