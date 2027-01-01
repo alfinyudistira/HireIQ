@@ -1,5 +1,5 @@
 {
-  "name": "pulse-hiring-platform",
+  "name": "hireiq-platform",
   "version": "1.0.0",
   "description": "HireIQ Hiring Intelligence Platform by Alfin Yudistira",
   "scripts": {
@@ -8,8 +8,9 @@
     "preview": "vite preview",
     "test": "vitest run"
   },
-    "dependencies": {
+  "dependencies": {
     "framer-motion": "^11.0.0",
+    "lucide-react": "latest",
     "react": "^18.2.0",
     "xlsx": "^0.18.5",
     "@supabase/supabase-js": "^2.45.0",
