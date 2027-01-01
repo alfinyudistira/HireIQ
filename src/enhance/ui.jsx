@@ -3,7 +3,7 @@ import { motion, useMotionValue, useSpring, useReducedMotion } from 'framer-moti
 import { validStats, toCSV } from './stats.js'
 import './theme.css'
 
-const TABS = [['calculator','⚡','Fit Calculator'],['funnel','🔻','Hiring Funnel'],['salary','💴','Salary Bench'],['scorecard','📋','Scorecard'],['di','🌐','D&I Dashboard'],['onboarding','🗓','Onboarding'],['questions','💬','Question Bank'],['bi','📈','Executive BI']]
+const TABS = [['pipeline','🧲','Talent Pipeline'],['calculator','⚡','Fit Calculator'],['funnel','🔻','Hiring Funnel'],['salary','💴','Salary Bench'],['scorecard','📋','Scorecard'],['di','🌐','D&I Dashboard'],['onboarding','🗓','Onboarding'],['questions','💬','Question Bank'],['bi','📈','Executive BI']]
 
 export function Sidebar({ active, setActive }) {
   const [min, setMin] = useState(() => window.innerWidth < 800)
@@ -88,4 +88,29 @@ export class Boundary extends React.Component {
       ? <div role="alert" style={{ color: '#F0EAE0', textAlign: 'center' }}>Halaman ini gagal dimuat. <button onClick={() => this.setState({ error: false })}>Coba lagi</button></div>
       : this.props.children
   }
+}
+
+export function Palette({ setActive }) {
+  const ref = useRef(null)
+  const [q, setQ] = useState('')
+  const open = () => { setQ(''); if (!ref.current.open) ref.current.showModal() }
+  useEffect(() => {
+    const key = e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open() } }
+    addEventListener('keydown', key)
+    return () => removeEventListener('keydown', key)
+  }, [])
+  const found = TABS.filter(t => t[2].toLowerCase().includes(q.toLowerCase()))
+  const go = id => { setActive(id); ref.current.close() }
+  return (
+    <>
+      <button className="pd-fab" onClick={open}>⌘ Cari menu (Ctrl+K)</button>
+      <dialog ref={ref} className="pd-pal" aria-label="Cari menu" onKeyDown={e => e.stopPropagation()}>
+        <form onSubmit={e => { e.preventDefault(); if (found[0]) go(found[0][0]) }}>
+          <input autoFocus aria-label="Cari menu" placeholder="Mau ke mana?" value={q} onChange={e => setQ(e.target.value)} />
+        </form>
+        {found.map(([id, icon, label]) => <button key={id} onClick={() => go(id)}>{icon} {label}</button>)}
+        {!found.length && <p>Tidak ditemukan.</p>}
+      </dialog>
+    </>
+  )
 }
