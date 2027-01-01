@@ -375,7 +375,13 @@ export default function App() {
     return (
       <>
         <Tilt>
-          <Hero onStart={() => setShowApp(true)} stats={stats} onReset={resetStats} />
+          <Hero
+  onStart={() => setShowApp(true)}
+  onNavigate={(tab) => { setActiveTab(tab); setShowApp(true); }}
+  stats={stats}
+  onReset={resetStats}
+/>
+
         </Tilt>
         <AnimatePresence>
           {toast && (
