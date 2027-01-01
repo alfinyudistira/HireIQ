@@ -1,5 +1,16 @@
 const hits = new Map(); // per instance only
 
+// Hanya anggota tim (tabel team_members) yang boleh memakai AI
+async function isTeam(req) {
+  const url = process.env.VITE_SUPABASE_URL, key = process.env.VITE_SUPABASE_ANON_KEY;
+  const auth = req.headers.authorization || '';
+  if (!url || !key || !auth.startsWith('Bearer ')) return false;
+  try {
+    const r = await fetch(`${url}/rest/v1/rpc/is_member`, { method: 'POST', headers: { apikey: key, Authorization: auth, 'Content-Type': 'application/json' }, body: '{}' });
+    return r.ok && (await r.json()) === true;
+  } catch { return false; }
+}
+
 export default async function handler(req, res) {
   const ip = String(req.headers['x-forwarded-for'] || 'unknown').split(',')[0];
   const recent = (hits.get(ip) || []).filter(t => Date.now() - t < 60000);
@@ -7,6 +18,7 @@ export default async function handler(req, res) {
   hits.set(ip, [...recent, Date.now()]);
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
+  if (!(await isTeam(req))) { console.warn('AI ditolak: bukan anggota tim'); return res.status(200).json({ content: [{ text: 'Fitur AI khusus tim. Masuk dulu lewat menu Lowongan.' }] }); }
   const userPrompt = req.body?.messages?.[0]?.content;
   if (typeof userPrompt !== 'string' || !userPrompt || userPrompt.length > 20000) return res.status(400).json({ error: 'Invalid prompt' });
   const apiKey = process.env.GEMINI_API_KEY;
