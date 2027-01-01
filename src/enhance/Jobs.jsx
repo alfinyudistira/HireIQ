@@ -5,7 +5,7 @@ import { clean } from './pipeline.js'
 export default function Jobs({ showToast }) {
   const [user, setUser] = useState(null), [jobs, setJobs] = useState(null), [apps, setApps] = useState([])
   const [title, setTitle] = useState(''), [description, setDescription] = useState(''), [busy, setBusy] = useState(false)
-  const fail = () => showToast('Gagal. Cek koneksi dan akses tim.', '#E8835A')
+  const fail = () => showToast('Gagal menyimpan. Cek koneksi internet kamu.', '#E8835A')
   const load = async () => {
     const [j, a] = await Promise.all(['jobs', 'applications'].map(t => db.from(t).select('*').order('created_at', { ascending: false })))
     if (j.error || a.error) fail()
@@ -26,7 +26,10 @@ export default function Jobs({ showToast }) {
   const accept = (a, job) => run(async () => {
     const c = clean({ name: a.name, role: job.title, score: 0, source: 'Career Site' })
     const r = await db.from('candidates').upsert({ ...c, id: a.id })
-    return r.error ? r : db.from('applications').delete().eq('id', a.id)
+    if (r.error) return r
+    const del = await db.from('applications').delete().eq('id', a.id)
+    if (!del.error) showToast('Masuk ke Talent Pipeline')
+    return del
   })
   const copy = id => navigator.clipboard.writeText(`${location.origin}/?lowongan=${id}`).then(() => showToast('Link disalin'), fail)
   return (
