@@ -1,4 +1,10 @@
+const hits = new Map(); // per instance only
+
 export default async function handler(req, res) {
+  const ip = String(req.headers['x-forwarded-for'] || 'unknown').split(',')[0];
+  const recent = (hits.get(ip) || []).filter(t => Date.now() - t < 60000);
+  if (recent.length >= 10) { console.warn('rate limit', ip); return res.status(429).json({ content: [{ text: 'Terlalu banyak permintaan. Coba lagi sebentar.' }] }); }
+  hits.set(ip, [...recent, Date.now()]);
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   const userPrompt = req.body?.messages?.[0]?.content;
