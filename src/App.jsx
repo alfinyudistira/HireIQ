@@ -18,6 +18,7 @@ import { Hero } from "./features/Hero.jsx";
 import { RolePicker } from "./features/RolePicker.jsx";
 import "./role.js";
 
+const Jobs = React.lazy(() => import("./enhance/Jobs.jsx"));
 const Pipeline = React.lazy(() => import("./enhance/Pipeline.jsx"));
 
 // ─── MAIN APP ─────────────────────────────────────────────────────────────────
@@ -63,21 +64,21 @@ export default function App() {
     return () => window.removeEventListener("keydown", handler);
   }, []);
 
-  const views = { pipeline: Pipeline, calculator: Calculator, funnel: FunnelChart, salary: SalaryBench, scorecard: Scorecard, di: DIMetrics, onboarding: Onboarding, questions: QuestionBank, bi: ExecutiveBI };
+  const views = { pipeline: Pipeline, jobs: Jobs, calculator: Calculator, funnel: FunnelChart, salary: SalaryBench, scorecard: Scorecard, di: DIMetrics, onboarding: Onboarding, questions: QuestionBank, bi: ExecutiveBI };
 const ActiveView = views[activeTab];
 const viewProps = { showToast, fireConfetti, recordEval };
 
     if (!showApp) return <Tilt><Hero onStart={() => setShowApp(true)} stats={stats} onReset={resetStats} /></Tilt>;
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0D0D0D", display: "flex", flexDirection: "column" }}>
+    <div style={{ minHeight: "100vh", background: "var(--n-0d0d0d)", display: "flex", flexDirection: "column" }}>
       {/* Header */}
-      <div style={{ background: "#0D0D0D", borderBottom: "1px solid #1A1A1A", padding: "1rem 2rem", display: "flex", justifyContent: "space-between", alignItems: "center", flexShrink: 0 }}>
+      <div style={{ background: "var(--n-0d0d0d)", borderBottom: "1px solid var(--n-1a1a1a)", padding: "1rem 2rem", display: "flex", justifyContent: "space-between", alignItems: "center", flexShrink: 0 }}>
         <div>
-          <div style={{ color: "#C8A97E", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", letterSpacing: "0.15em", textTransform: "uppercase" }}>HireIQ</div>
-          <div style={{ color: "#F0EAE0", fontFamily: "'Playfair Display', serif", fontSize: "1.1rem", fontWeight: 700, marginTop: "0.1rem" }}>Hiring Intelligence Platform</div>
+          <div style={{ color: "var(--gold)", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", letterSpacing: "0.15em", textTransform: "uppercase" }}>HireIQ</div>
+          <div style={{ color: "var(--n-f0eae0)", fontFamily: "'Playfair Display', serif", fontSize: "1.1rem", fontWeight: 700, marginTop: "0.1rem" }}>Hiring Intelligence Platform</div>
         </div>
-        <button onClick={() => setShowApp(false)} style={{ background: "transparent", border: "1px solid #2A2A2A", borderRadius: 4, color: "#555", padding: "0.4rem 0.8rem", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", cursor: "pointer" }}>← Home</button>
+        <button onClick={() => setShowApp(false)} style={{ background: "transparent", border: "1px solid var(--n-2a2a2a)", borderRadius: 4, color: "var(--n-555)", padding: "0.4rem 0.8rem", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", cursor: "pointer" }}>← Home</button>
       </div>
 
       <Tools stats={stats} setStats={setStats} history={history} showToast={showToast} />
@@ -91,20 +92,20 @@ const viewProps = { showToast, fireConfetti, recordEval };
 </main>
       </div>
 
-      <footer style={{ borderTop: "1px solid #1A1A1A", padding: "0.75rem 2rem", display: "flex", justifyContent: "space-between", alignItems: "center", flexShrink: 0, flexWrap: "wrap", gap: "0.5rem" }}>
-        <span style={{ color: "#333", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem" }}>© 2025 Alfin Yudistira · HireIQ HR Technical Analysis</span>
-        <span style={{ color: "#252525", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem" }}>Schmidt & Hunter (2016) · Bertrand & Mullainathan (2004) · McKinsey (2023)</span>
+      <footer style={{ borderTop: "1px solid var(--n-1a1a1a)", padding: "0.75rem 2rem", display: "flex", justifyContent: "space-between", alignItems: "center", flexShrink: 0, flexWrap: "wrap", gap: "0.5rem" }}>
+        <span style={{ color: "var(--n-333)", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem" }}>© 2025 Alfin Yudistira · HireIQ HR Technical Analysis</span>
+        <span style={{ color: "var(--n-252525)", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem" }}>Schmidt & Hunter (2016) · Bertrand & Mullainathan (2004) · McKinsey (2023)</span>
       </footer>
 
-      <div style={{ background: "#080808", borderTop: "1px solid #141414", padding: "0.4rem 2rem", display: "flex", gap: "1.5rem", flexWrap: "wrap" }}>
+      <div style={{ background: "var(--n-080808)", borderTop: "1px solid var(--n-141414)", padding: "0.4rem 2rem", display: "flex", gap: "1.5rem", flexWrap: "wrap" }}>
         {[
           { key: "1-7", desc: "Switch tabs" },
           { key: "P", desc: "Print/Export" },
           { key: "R", desc: "Reset form" },
           { key: "ESC", desc: "Go home" },
         ].map(s => (
-          <span key={s.key} style={{ color: "#333", fontFamily: "'DM Mono', monospace", fontSize: "0.6rem" }}>
-            <span style={{ background: "#1A1A1A", border: "1px solid #2A2A2A", borderRadius: 3, padding: "0.1rem 0.4rem", color: "#555", marginRight: "0.4rem" }}>{s.key}</span>
+          <span key={s.key} style={{ color: "var(--n-333)", fontFamily: "'DM Mono', monospace", fontSize: "0.6rem" }}>
+            <span style={{ background: "var(--n-1a1a1a)", border: "1px solid var(--n-2a2a2a)", borderRadius: 3, padding: "0.1rem 0.4rem", color: "var(--n-555)", marginRight: "0.4rem" }}>{s.key}</span>
             {s.desc}
           </span>
         ))}
@@ -113,10 +114,10 @@ const viewProps = { showToast, fireConfetti, recordEval };
 <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Mono:wght@400;700&display=swap');
         * { box-sizing: border-box; }
-        body { margin: 0; background: #0D0D0D; }
+        body { margin: 0; background: var(--n-0d0d0d); }
         ::-webkit-scrollbar { width: 4px; height: 4px; }
-        ::-webkit-scrollbar-track { background: #111; }
-        ::-webkit-scrollbar-thumb { background: #2A2A2A; border-radius: 2px; }
+        ::-webkit-scrollbar-track { background: var(--n-111); }
+        ::-webkit-scrollbar-thumb { background: var(--n-2a2a2a); border-radius: 2px; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes pulse-glow {
           0%, 100% { box-shadow: 0 0 8px #C8A97E44; }
@@ -137,8 +138,8 @@ const viewProps = { showToast, fireConfetti, recordEval };
 
         @media print {
           nav, footer, .no-print, input[type="range"] { display: none !important; }
-          body, #root { background: #fff !important; color: #000 !important; }
-          * { font-family: Georgia, serif !important; color: #000 !important; border-color: #ccc !important; background: #fff !important; }
+          body, #root { background: var(--n-fff) !important; color: #000 !important; }
+          * { font-family: Georgia, serif !important; color: #000 !important; border-color: var(--n-ccc) !important; background: var(--n-fff) !important; }
           main { padding: 0 !important; }
           .print-header { display: block !important; }
         }
