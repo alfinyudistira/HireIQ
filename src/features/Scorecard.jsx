@@ -1,3 +1,4 @@
+import { aiFetch } from "../enhance/ai.js";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { COMPETENCIES } from "../data.js";
@@ -43,7 +44,7 @@ export function Scorecard() {
     setSummary("");
 
     try {
-      const response = await fetch("/api/claude", {
+      const response = await aiFetch("/api/claude", {
   method: "POST",
   headers: { 
     "Content-Type": "application/json",
@@ -104,8 +105,8 @@ export function Scorecard() {
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: "0.5rem", flexWrap: "wrap", gap: "1rem" }}>
         <div>
-          <p style={{ color: "#555", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: "0.5rem" }}>Module 04 — Interview Evaluation</p>
-          <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(1.6rem, 4vw, 2.5rem)", color: "#F0EAE0", fontWeight: 700, margin: "0 0 1rem" }}>Structured Scorecard</h2>
+          <p style={{ color: "var(--n-555)", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: "0.5rem" }}>Module 04 — Interview Evaluation</p>
+          <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(1.6rem, 4vw, 2.5rem)", color: "var(--n-f0eae0)", fontWeight: 700, margin: "0 0 1rem" }}>Structured Scorecard</h2>
         </div>
         
         {/* Tombol Blind Mode (Bisa Disable) */}
@@ -113,8 +114,8 @@ export function Scorecard() {
           onClick={() => setIsBlindMode(!isBlindMode)} 
           disabled={round !== "Round 1 — Initial Screening"}
           style={{
-            background: isBlindMode ? "#74C476" : "#111", border: `1px solid ${isBlindMode ? "#74C476" : "#2A2A2A"}`,
-            color: isBlindMode ? "#0D0D0D" : "#888", padding: "0.6rem 1rem", borderRadius: 6,
+            background: isBlindMode ? "#74C476" : "var(--n-111)", border: `1px solid ${isBlindMode ? "#74C476" : "var(--n-2a2a2a)"}`,
+            color: isBlindMode ? "#0D0D0D" : "var(--n-888)", padding: "0.6rem 1rem", borderRadius: 6,
             fontFamily: "'DM Mono', monospace", fontSize: "0.75rem", fontWeight: 700, 
             cursor: round !== "Round 1 — Initial Screening" ? "not-allowed" : "pointer",
             marginBottom: "1rem", display: "flex", alignItems: "center", gap: "0.5rem", transition: "all 0.3s",
@@ -131,17 +132,17 @@ export function Scorecard() {
       )}
 
       {/* Grid Profil Kandidat dengan Fitur Redaction */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "1rem", marginBottom: "2rem", background: "#111", border: "1px solid #1E1E1E", borderRadius: 8, padding: "1.5rem" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "1rem", marginBottom: "2rem", background: "var(--n-111)", border: "1px solid var(--n-1e1e1e)", borderRadius: 8, padding: "1.5rem" }}>
         
         {/* Nama */}
         <div>
-          <label style={{ display: "block", color: "#666", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "0.4rem" }}>Candidate Name</label>
+          <label style={{ display: "block", color: "var(--n-666)", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "0.4rem" }}>Candidate Name</label>
           <input 
             value={isBlindMode && candidate ? `ID: #${(candidate.length * 84).toString().padStart(4, '0')}` : candidate} 
             onChange={e => setCandidate(e.target.value)} placeholder="Full Name" disabled={isBlindMode}
             style={{ 
-              background: isBlindMode && candidate ? "#0A1A0A" : "#141414", border: "1px solid #2A2A2A", borderRadius: 4, 
-              color: isBlindMode && candidate ? "#74C476" : "#F0EAE0", padding: "0.65rem 0.9rem", fontFamily: "'DM Mono', monospace", 
+              background: isBlindMode && candidate ? "var(--n-0a1a0a)" : "var(--n-141414)", border: "1px solid var(--n-2a2a2a)", borderRadius: 4, 
+              color: isBlindMode && candidate ? "#74C476" : "var(--n-f0eae0)", padding: "0.65rem 0.9rem", fontFamily: "'DM Mono', monospace", 
               fontSize: "0.8rem", width: "100%", boxSizing: "border-box", transition: "all 0.3s"
             }} 
           />
@@ -149,13 +150,13 @@ export function Scorecard() {
 
         {/* Kampus */}
         <div>
-          <label style={{ display: "block", color: "#666", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "0.4rem" }}>University</label>
+          <label style={{ display: "block", color: "var(--n-666)", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "0.4rem" }}>University</label>
           <input 
             value={isBlindMode && university ? `[UNIVERSITY TIER ${university.length % 3 + 1}]` : university} 
             onChange={e => setUniversity(e.target.value)} placeholder="e.g. ITB / UI" disabled={isBlindMode}
             style={{ 
-              background: isBlindMode && university ? "#0A1A0A" : "#141414", border: "1px solid #2A2A2A", borderRadius: 4, 
-              color: isBlindMode && university ? "#74C476" : "#F0EAE0", padding: "0.65rem 0.9rem", fontFamily: "'DM Mono', monospace", 
+              background: isBlindMode && university ? "var(--n-0a1a0a)" : "var(--n-141414)", border: "1px solid var(--n-2a2a2a)", borderRadius: 4, 
+              color: isBlindMode && university ? "#74C476" : "var(--n-f0eae0)", padding: "0.65rem 0.9rem", fontFamily: "'DM Mono', monospace", 
               fontSize: "0.8rem", width: "100%", boxSizing: "border-box", transition: "all 0.3s"
             }} 
           />
@@ -163,13 +164,13 @@ export function Scorecard() {
 
         {/* Perusahaan Lama */}
         <div>
-          <label style={{ display: "block", color: "#666", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "0.4rem" }}>Prev. Company</label>
+          <label style={{ display: "block", color: "var(--n-666)", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "0.4rem" }}>Prev. Company</label>
           <input 
             value={isBlindMode && company ? `[REDACTED EMPLOYER]` : company} 
             onChange={e => setCompany(e.target.value)} placeholder="e.g. Gojek / Shopee" disabled={isBlindMode}
             style={{ 
-              background: isBlindMode && company ? "#0A1A0A" : "#141414", border: "1px solid #2A2A2A", borderRadius: 4, 
-              color: isBlindMode && company ? "#74C476" : "#F0EAE0", padding: "0.65rem 0.9rem", fontFamily: "'DM Mono', monospace", 
+              background: isBlindMode && company ? "var(--n-0a1a0a)" : "var(--n-141414)", border: "1px solid var(--n-2a2a2a)", borderRadius: 4, 
+              color: isBlindMode && company ? "#74C476" : "var(--n-f0eae0)", padding: "0.65rem 0.9rem", fontFamily: "'DM Mono', monospace", 
               fontSize: "0.8rem", width: "100%", boxSizing: "border-box", transition: "all 0.3s"
             }} 
           />
@@ -177,16 +178,16 @@ export function Scorecard() {
 
         {/* Interviewer */}
         <div>
-          <label style={{ display: "block", color: "#666", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "0.4rem" }}>Interviewer</label>
+          <label style={{ display: "block", color: "var(--n-666)", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "0.4rem" }}>Interviewer</label>
           <input value={interviewer} onChange={e => setInterviewer(e.target.value)} placeholder="Your Name"
-            style={{ background: "#141414", border: "1px solid #2A2A2A", borderRadius: 4, color: "#F0EAE0", padding: "0.65rem 0.9rem", fontFamily: "'DM Mono', monospace", fontSize: "0.8rem", width: "100%", boxSizing: "border-box" }} />
+            style={{ background: "var(--n-141414)", border: "1px solid var(--n-2a2a2a)", borderRadius: 4, color: "var(--n-f0eae0)", padding: "0.65rem 0.9rem", fontFamily: "'DM Mono', monospace", fontSize: "0.8rem", width: "100%", boxSizing: "border-box" }} />
         </div>
 
         {/* Round Dropdown */}
         <div>
-          <label style={{ display: "block", color: "#666", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "0.4rem" }}>Stage Gate</label>
+          <label style={{ display: "block", color: "var(--n-666)", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "0.4rem" }}>Stage Gate</label>
           <select value={round} onChange={e => setRound(e.target.value)}
-            style={{ background: "#141414", border: "1px solid #2A2A2A", borderRadius: 4, color: "#C8A97E", padding: "0.65rem 0.9rem", fontFamily: "'DM Mono', monospace", fontSize: "0.8rem", width: "100%", boxSizing: "border-box", fontWeight: "bold" }}>
+            style={{ background: "var(--n-141414)", border: "1px solid var(--n-2a2a2a)", borderRadius: 4, color: "var(--gold)", padding: "0.65rem 0.9rem", fontFamily: "'DM Mono', monospace", fontSize: "0.8rem", width: "100%", boxSizing: "border-box", fontWeight: "bold" }}>
             <option>Round 1 — Initial Screening</option>
             <option>Round 2 — Case Study Assessment</option>
             <option>Round 3 — Team & Culture Interview</option>
@@ -197,12 +198,12 @@ export function Scorecard() {
       {/* Grid Competencies dengan Rubrik Otomatis */}
       <div style={{ display: "grid", gap: "0.75rem", marginBottom: "2rem" }}>
         {COMPETENCIES.map(c => (
-          <motion.div whileHover={{ scale: 1.01 }} key={c.id} style={{ background: "#111", border: "1px solid #1E1E1E", borderRadius: 6, padding: "1.25rem" }}>
+          <motion.div whileHover={{ scale: 1.01 }} key={c.id} style={{ background: "var(--n-111)", border: "1px solid var(--n-1e1e1e)", borderRadius: 6, padding: "1.25rem" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem", marginBottom: "0.75rem" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                 <span>{c.icon}</span>
                 <div>
-                  <div style={{ color: "#DDD", fontSize: "0.85rem", fontWeight: 500 }}>{c.short}</div>
+                  <div style={{ color: "var(--n-ddd)", fontSize: "0.85rem", fontWeight: 500 }}>{c.short}</div>
                   {c.critical && <span style={{ color: "#E8835A", fontFamily: "'DM Mono', monospace", fontSize: "0.6rem" }}>● CRITICAL HURDLE</span>}
                 </div>
               </div>
@@ -210,28 +211,28 @@ export function Scorecard() {
                 {[1, 2, 3, 4, 5].map(n => (
                   <button key={n} onClick={() => setScores(s => ({ ...s, [c.id]: n }))} style={{
                     width: 34, height: 34, borderRadius: 4,
-                    background: scores[c.id] >= n ? c.color : "#1A1A1A",
-                    border: `1px solid ${scores[c.id] >= n ? c.color : "#2E2E2E"}`,
-                    color: scores[c.id] >= n ? "#0D0D0D" : "#555",
+                    background: scores[c.id] >= n ? c.color : "var(--n-1a1a1a)",
+                    border: `1px solid ${scores[c.id] >= n ? c.color : "var(--n-2e2e2e)"}`,
+                    color: scores[c.id] >= n ? "#0D0D0D" : "var(--n-555)",
                     fontFamily: "'DM Mono', monospace", fontWeight: 700, fontSize: "0.8rem", cursor: "pointer", transition: "all 0.2s"
                   }}>{n}</button>
                 ))}
                 <button onClick={() => setNotes(n => ({ ...n, [c.id]: n[c.id] !== undefined ? undefined : "" }))}
-                  style={{ background: "transparent", border: "1px solid #2E2E2E", borderRadius: 4, color: "#555", width: 34, height: 34, cursor: "pointer", fontSize: "0.85rem", marginLeft: "0.5rem" }}>
+                  style={{ background: "transparent", border: "1px solid var(--n-2e2e2e)", borderRadius: 4, color: "var(--n-555)", width: 34, height: 34, cursor: "pointer", fontSize: "0.85rem", marginLeft: "0.5rem" }}>
                   📝
                 </button>
               </div>
             </div>
             
             {/* Rubric Intelligence Box */}
-            <div style={{ background: "#0A0A0A", borderLeft: `2px solid ${scores[c.id] >= 4 ? "#74C476" : scores[c.id] === 3 ? "#E8C35A" : scores[c.id] ? "#E8835A" : "#333"}`, padding: "0.6rem 0.8rem", fontSize: "0.75rem", fontFamily: "'DM Mono', monospace", color: "#888", marginBottom: notes[c.id] !== undefined ? "0.75rem" : 0 }}>
+            <div style={{ background: "var(--n-0a0a0a)", borderLeft: `2px solid ${scores[c.id] >= 4 ? "#74C476" : scores[c.id] === 3 ? "#E8C35A" : scores[c.id] ? "#E8835A" : "var(--n-333)"}`, padding: "0.6rem 0.8rem", fontSize: "0.75rem", fontFamily: "'DM Mono', monospace", color: "var(--n-888)", marginBottom: notes[c.id] !== undefined ? "0.75rem" : 0 }}>
               {getRubricText(c.id, scores[c.id])}
             </div>
 
             {notes[c.id] !== undefined && (
               <textarea value={notes[c.id]} onChange={e => setNotes(n => ({ ...n, [c.id]: e.target.value }))}
                 placeholder="Observed behaviors / specific evidence supporting this score..."
-                style={{ background: "#0D0D0D", border: "1px solid #2A2A2A", borderRadius: 4, color: "#AAA", padding: "0.75rem", fontFamily: "'DM Mono', monospace", fontSize: "0.75rem", width: "100%", boxSizing: "border-box", resize: "vertical", minHeight: 60 }} />
+                style={{ background: "var(--n-0d0d0d)", border: "1px solid var(--n-2a2a2a)", borderRadius: 4, color: "var(--n-aaa)", padding: "0.75rem", fontFamily: "'DM Mono', monospace", fontSize: "0.75rem", width: "100%", boxSizing: "border-box", resize: "vertical", minHeight: 60 }} />
             )}
           </motion.div>
         ))}
@@ -239,24 +240,24 @@ export function Scorecard() {
 
       {/* Hasil Keputusan */}
       {allFilled && (
-        <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} style={{ background: "#111", border: `2px solid ${decision.color}`, borderRadius: 8, padding: "1.5rem", marginBottom: "1.5rem" }}>
+        <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} style={{ background: "var(--n-111)", border: `2px solid ${decision.color}`, borderRadius: 8, padding: "1.5rem", marginBottom: "1.5rem" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem" }}>
             <div>
-              <div style={{ color: "#555", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", letterSpacing: "0.12em", textTransform: "uppercase" }}>Final Assessment Result</div>
-              <div style={{ color: "#F0EAE0", fontFamily: "'Playfair Display', serif", fontSize: "1.2rem", marginTop: "0.25rem", color: isBlindMode && candidate ? "#74C476" : "#F0EAE0", transition: "color 0.3s" }}>
+              <div style={{ color: "var(--n-555)", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", letterSpacing: "0.12em", textTransform: "uppercase" }}>Final Assessment Result</div>
+              <div style={{ color: "var(--n-f0eae0)", fontFamily: "'Playfair Display', serif", fontSize: "1.2rem", marginTop: "0.25rem", color: isBlindMode && candidate ? "#74C476" : "var(--n-f0eae0)", transition: "color 0.3s" }}>
                 {isBlindMode && candidate ? `ID: #${(candidate.length * 84).toString().padStart(4, '0')}` : (candidate || "Anonymous Candidate")} 
-                <span style={{ fontSize: "0.8rem", color: "#888", display: "block", fontFamily: "'DM Mono', monospace", marginTop: "0.2rem" }}>{round}</span>
+                <span style={{ fontSize: "0.8rem", color: "var(--n-888)", display: "block", fontFamily: "'DM Mono', monospace", marginTop: "0.2rem" }}>{round}</span>
               </div>
             </div>
             <div style={{ textAlign: "center" }}>
               <div style={{ color: decision.color, fontFamily: "'Playfair Display', serif", fontSize: "2.8rem", fontWeight: 700 }}>{decision.score.toFixed(2)}</div>
-              <div style={{ color: "#555", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem" }}>weighted avg / 5.00</div>
+              <div style={{ color: "var(--n-555)", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem" }}>weighted avg / 5.00</div>
             </div>
             <div style={{ background: `${decision.color}22`, border: `1px solid ${decision.color}`, borderRadius: 4, padding: "0.75rem 1.25rem", color: decision.color, fontFamily: "'DM Mono', monospace", fontSize: "0.85rem", fontWeight: 700, textAlign: "center", maxWidth: 220 }}>
               {decision.label}
             </div>
           </div>
-          {interviewer && <div style={{ marginTop: "1rem", borderTop: "1px solid #222", paddingTop: "1rem", color: "#666", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", textTransform: "uppercase" }}>Evaluated by: {interviewer} · Date: {new Date().toLocaleDateString()}</div>}
+          {interviewer && <div style={{ marginTop: "1rem", borderTop: "1px solid var(--n-222)", paddingTop: "1rem", color: "var(--n-666)", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", textTransform: "uppercase" }}>Evaluated by: {interviewer} · Date: {new Date().toLocaleDateString()}</div>}
         </motion.div>
       )}
 
@@ -272,24 +273,24 @@ export function Scorecard() {
       )}
       
       {/* B4: Smart Notes Summary */}
-      <div style={{ background: "#0A0A0A", border: "1px solid #1E1E1E", borderRadius: 8, padding: "1.5rem", marginBottom: "1rem" }}>
-        <div style={{ color: "#9B8EC4", fontFamily: "'DM Mono', monospace", fontSize: "0.75rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "1rem", borderBottom: "1px solid #222", paddingBottom: "0.5rem" }}>
+      <div style={{ background: "var(--n-0a0a0a)", border: "1px solid var(--n-1e1e1e)", borderRadius: 8, padding: "1.5rem", marginBottom: "1rem" }}>
+        <div style={{ color: "#9B8EC4", fontFamily: "'DM Mono', monospace", fontSize: "0.75rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "1rem", borderBottom: "1px solid var(--n-222)", paddingBottom: "0.5rem" }}>
           [ AI NOTES SUMMARIZER ]
         </div>
-        <p style={{ color: "#666", fontSize: "0.8rem", marginBottom: "1rem" }}>
+        <p style={{ color: "var(--n-666)", fontSize: "0.8rem", marginBottom: "1rem" }}>
           Add notes via 📝 on each competency above, then generate a committee-ready summary.
         </p>
         <button
           onClick={generateSummary}
           disabled={summaryLoading}
-          style={{ background: summaryLoading ? "#1A1A1A" : "#9B8EC4", border: "none", color: summaryLoading ? "#555" : "#0D0D0D", padding: "0.75rem 1.5rem", borderRadius: 4, cursor: summaryLoading ? "not-allowed" : "pointer", fontFamily: "'DM Mono', monospace", fontSize: "0.78rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "1rem", width: "100%" }}
+          style={{ background: summaryLoading ? "var(--n-1a1a1a)" : "#9B8EC4", border: "none", color: summaryLoading ? "var(--n-555)" : "#0D0D0D", padding: "0.75rem 1.5rem", borderRadius: 4, cursor: summaryLoading ? "not-allowed" : "pointer", fontFamily: "'DM Mono', monospace", fontSize: "0.78rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "1rem", width: "100%" }}
         >
           {summaryLoading ? "⏳ Generating Summary..." : "✨ Generate AI Committee Summary"}
         </button>
         {summary && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-            style={{ background: "#111", border: "1px solid #9B8EC444", borderRadius: 6, padding: "1.25rem" }}>
-            <div style={{ color: "#AAA", fontSize: "0.85rem", lineHeight: 1.7, whiteSpace: "pre-wrap", marginBottom: "1rem" }}>{summary}</div>
+            style={{ background: "var(--n-111)", border: "1px solid #9B8EC444", borderRadius: 6, padding: "1.25rem" }}>
+            <div style={{ color: "var(--n-aaa)", fontSize: "0.85rem", lineHeight: 1.7, whiteSpace: "pre-wrap", marginBottom: "1rem" }}>{summary}</div>
             <button
               onClick={() => { navigator.clipboard.writeText(summary); }}
               style={{ background: "transparent", border: "1px solid #9B8EC4", color: "#9B8EC4", padding: "0.5rem 1rem", borderRadius: 4, cursor: "pointer", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem" }}
@@ -301,11 +302,11 @@ export function Scorecard() {
       </div>
       
       <button onClick={handlePrint} style={{
-        background: "#1A1A1A", border: "1px solid #2A2A2A", borderRadius: 4, width: "100%",
-        color: "#888", padding: "1rem", fontFamily: "'DM Mono', monospace",
+        background: "var(--n-1a1a1a)", border: "1px solid var(--n-2a2a2a)", borderRadius: 4, width: "100%",
+        color: "var(--n-888)", padding: "1rem", fontFamily: "'DM Mono', monospace",
         fontSize: "0.75rem", letterSpacing: "0.08em", textTransform: "uppercase",
         cursor: "pointer", fontWeight: "bold", transition: "background 0.3s"
-      }} onMouseOver={(e) => e.target.style.background = "#2A2A2A"} onMouseOut={(e) => e.target.style.background = "#1A1A1A"}>
+      }} onMouseOver={(e) => e.target.style.background = "var(--n-2a2a2a)"} onMouseOut={(e) => e.target.style.background = "var(--n-1a1a1a)"}>
         ⬡ Print / Export Scorecard
       </button>
     </motion.div>

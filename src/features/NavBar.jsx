@@ -32,7 +32,7 @@ export function NavBar({ active, setActive }) {
   }, [active]);
 
   return (
-    <nav ref={navRef} style={{ background: "#0D0D0D", borderBottom: "1px solid #2A2A2A", padding: "0 2rem", display: "flex", gap: "0.25rem", overflowX: "auto", flexShrink: 0, position: "relative" }}>
+    <nav ref={navRef} style={{ background: "var(--n-0d0d0d)", borderBottom: "1px solid var(--n-2a2a2a)", padding: "0 2rem", display: "flex", gap: "0.25rem", overflowX: "auto", flexShrink: 0, position: "relative" }}>
       {/* Animated sliding indicator */}
       <motion.div
         animate={{ left: indicatorStyle.left, width: indicatorStyle.width }}
@@ -45,10 +45,10 @@ export function NavBar({ active, setActive }) {
           ref={el => buttonRefs.current[t.id] = el}
           onClick={() => setActive(t.id)}
           style={{
-            background: active === t.id ? "#1A1A1A" : "transparent",
+            background: active === t.id ? "var(--n-1a1a1a)" : "transparent",
             border: "none",
             borderBottom: "2px solid transparent",
-            color: active === t.id ? "#C8A97E" : "#666",
+            color: active === t.id ? "#C8A97E" : "var(--n-666)",
             padding: "1rem 1.25rem",
             cursor: "pointer",
             fontFamily: "'DM Mono', monospace",

@@ -1,3 +1,4 @@
+import { aiFetch } from "../enhance/ai.js";
 import { isDefault, genericQuestions, roleName } from "../role.js";
 import { COMPETENCIES } from "../data.js";
 import { useState } from "react";
@@ -59,7 +60,7 @@ const [coachLoading, setCoachLoading] = useState({});
     setCoachLoading(prev => ({ ...prev, [q.id]: true }));
     setCoachOutput(prev => ({ ...prev, [q.id]: "" }));
     try {
-      const response = await fetch("/api/claude", {
+      const response = await aiFetch("/api/claude", {
   method: "POST",
   headers: { 
     "Content-Type": "application/json",
@@ -101,9 +102,9 @@ Max 330 words total.`
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} style={{ maxWidth: 900, margin: "0 auto" }}>
       <div style={{ marginBottom: "2rem" }}>
-        <p style={{ color: "#555", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: "0.5rem" }}>Module 07 — Interview Intelligence</p>
-        <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(1.6rem, 4vw, 2.5rem)", color: "#F0EAE0", fontWeight: 700, margin: "0 0 0.5rem" }}>Question Bank</h2>
-        <p style={{ color: "#888", fontSize: "0.9rem", lineHeight: 1.6, maxWidth: 700 }}>
+        <p style={{ color: "var(--n-555)", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: "0.5rem" }}>Module 07 — Interview Intelligence</p>
+        <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(1.6rem, 4vw, 2.5rem)", color: "var(--n-f0eae0)", fontWeight: 700, margin: "0 0 0.5rem" }}>Question Bank</h2>
+        <p style={{ color: "var(--n-888)", fontSize: "0.9rem", lineHeight: 1.6, maxWidth: 700 }}>
           Structured interview questions from the HireIQ framework, mapped by round and competency. Add your notes directly for each question.
         </p>
       </div>
@@ -112,9 +113,9 @@ Max 330 words total.`
       <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
         {rounds.map(r => (
           <button key={r} onClick={() => setActiveRound(r)} style={{
-            background: activeRound === r ? "#C8A97E" : "#111",
-            border: `1px solid ${activeRound === r ? "#C8A97E" : "#2A2A2A"}`,
-            color: activeRound === r ? "#0D0D0D" : "#666",
+            background: activeRound === r ? "#C8A97E" : "var(--n-111)",
+            border: `1px solid ${activeRound === r ? "#C8A97E" : "var(--n-2a2a2a)"}`,
+            color: activeRound === r ? "#0D0D0D" : "var(--n-666)",
             padding: "0.5rem 1rem", borderRadius: 4, cursor: "pointer",
             fontFamily: "'DM Mono', monospace", fontSize: "0.72rem",
             fontWeight: activeRound === r ? 700 : 400, textTransform: "uppercase"
@@ -126,9 +127,9 @@ Max 330 words total.`
       <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "2rem" }}>
         {topics.map(c => (
           <button key={c.id} onClick={() => setActiveComp(c.id)} style={{
-            background: activeComp === c.id ? "#1A1A1A" : "transparent",
-            border: `1px solid ${activeComp === c.id ? "#C8A97E" : "#2A2A2A"}`,
-            color: activeComp === c.id ? "#C8A97E" : "#555",
+            background: activeComp === c.id ? "var(--n-1a1a1a)" : "transparent",
+            border: `1px solid ${activeComp === c.id ? "#C8A97E" : "var(--n-2a2a2a)"}`,
+            color: activeComp === c.id ? "#C8A97E" : "var(--n-555)",
             padding: "0.4rem 0.85rem", borderRadius: 20, cursor: "pointer",
             fontFamily: "'DM Mono', monospace", fontSize: "0.68rem"
           }}>{c.label}</button>
@@ -139,28 +140,28 @@ Max 330 words total.`
       <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
         {filtered.map(q => (
           <motion.div key={q.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-            style={{ background: "#111", border: "1px solid #1E1E1E", borderRadius: 8, padding: "1.5rem" }}>
+            style={{ background: "var(--n-111)", border: "1px solid var(--n-1e1e1e)", borderRadius: 8, padding: "1.5rem" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem", marginBottom: "1rem", flexWrap: "wrap" }}>
               <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
                 <span style={{ background: `${roundColors[q.round]}20`, color: roundColors[q.round], border: `1px solid ${roundColors[q.round]}40`, padding: "0.25rem 0.6rem", borderRadius: 3, fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", fontWeight: 700 }}>{q.round}</span>
-                <span style={{ color: "#444", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem" }}>Q{q.id}</span>
+                <span style={{ color: "var(--n-444)", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem" }}>Q{q.id}</span>
               </div>
             </div>
 
-            <p style={{ color: "#F0EAE0", fontSize: "0.95rem", lineHeight: 1.6, margin: "0 0 1rem", fontWeight: 500 }}>
+            <p style={{ color: "var(--n-f0eae0)", fontSize: "0.95rem", lineHeight: 1.6, margin: "0 0 1rem", fontWeight: 500 }}>
               "{q.text}"
             </p>
 
-            <div style={{ background: "#0A0A0A", borderLeft: "2px solid #333", padding: "0.6rem 0.8rem", marginBottom: "1rem" }}>
-              <span style={{ color: "#555", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", textTransform: "uppercase" }}>Evaluation Lens: </span>
-              <span style={{ color: "#888", fontSize: "0.78rem" }}>{q.intent}</span>
+            <div style={{ background: "var(--n-0a0a0a)", borderLeft: "2px solid var(--n-333)", padding: "0.6rem 0.8rem", marginBottom: "1rem" }}>
+              <span style={{ color: "var(--n-555)", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", textTransform: "uppercase" }}>Evaluation Lens: </span>
+              <span style={{ color: "var(--n-888)", fontSize: "0.78rem" }}>{q.intent}</span>
             </div>
 
             <textarea
               value={notes[q.id] || ""}
               onChange={e => setNotes(n => ({ ...n, [q.id]: e.target.value }))}
               placeholder="Paste or type candidate's answer here, then click Analyze Answer below..."
-              style={{ background: "#0D0D0D", border: "1px solid #2A2A2A", borderRadius: 4, color: "#AAA", padding: "0.75rem", fontFamily: "'DM Mono', monospace", fontSize: "0.75rem", width: "100%", boxSizing: "border-box", resize: "vertical", minHeight: 80 }}
+              style={{ background: "var(--n-0d0d0d)", border: "1px solid var(--n-2a2a2a)", borderRadius: 4, color: "var(--n-aaa)", padding: "0.75rem", fontFamily: "'DM Mono', monospace", fontSize: "0.75rem", width: "100%", boxSizing: "border-box", resize: "vertical", minHeight: 80 }}
             />
 
             {/* B1: AI Coach Button + Output */}
@@ -168,7 +169,7 @@ Max 330 words total.`
               <button
                 onClick={() => runCoach(q)}
                 disabled={coachLoading[q.id]}
-                style={{ background: coachLoading[q.id] ? "#111" : "#0F1A2A", border: `1px solid ${coachLoading[q.id] ? "#333" : "#6BAED6"}`, color: coachLoading[q.id] ? "#444" : "#6BAED6", padding: "0.6rem 1rem", borderRadius: 4, cursor: coachLoading[q.id] ? "not-allowed" : "pointer", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem", fontWeight: 700, textTransform: "uppercase" }}
+                style={{ background: coachLoading[q.id] ? "var(--n-111)" : "var(--n-0f1a2a)", border: `1px solid ${coachLoading[q.id] ? "var(--n-333)" : "#6BAED6"}`, color: coachLoading[q.id] ? "var(--n-444)" : "#6BAED6", padding: "0.6rem 1rem", borderRadius: 4, cursor: coachLoading[q.id] ? "not-allowed" : "pointer", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem", fontWeight: 700, textTransform: "uppercase" }}
               >
                 {coachLoading[q.id] ? "⏳ Analyzing..." : "🤖 Analyze Answer with AI"}
               </button>
@@ -177,12 +178,12 @@ Max 330 words total.`
                 <motion.div
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  style={{ marginTop: "0.75rem", background: "#0A1020", border: "1px solid #6BAED644", borderRadius: 6, padding: "1.25rem" }}
+                  style={{ marginTop: "0.75rem", background: "var(--n-0a1020)", border: "1px solid #6BAED644", borderRadius: 6, padding: "1.25rem" }}
                 >
                   <div style={{ color: "#6BAED6", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", textTransform: "uppercase", marginBottom: "0.75rem" }}>
                     [ AI COACH ANALYSIS ]
                   </div>
-                  <pre style={{ color: "#CCC", fontSize: "0.8rem", lineHeight: 1.7, whiteSpace: "pre-wrap", fontFamily: "'DM Mono', monospace", margin: 0 }}>
+                  <pre style={{ color: "var(--n-ccc)", fontSize: "0.8rem", lineHeight: 1.7, whiteSpace: "pre-wrap", fontFamily: "'DM Mono', monospace", margin: 0 }}>
                     {coachOutput[q.id]}
                   </pre>
                 </motion.div>
@@ -194,18 +195,18 @@ Max 330 words total.`
       </div>
 
 {sessionContext.length > 0 && (
-  <div style={{ background: "#0A1020", border: "1px solid #6BAED644", borderRadius: 8, padding: "1.25rem", marginBottom: "1rem" }}>
+  <div style={{ background: "var(--n-0a1020)", border: "1px solid #6BAED644", borderRadius: 8, padding: "1.25rem", marginBottom: "1rem" }}>
     <div style={{ color: "#6BAED6", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem", textTransform: "uppercase", marginBottom: "0.75rem", display: "flex", justifyContent: "space-between" }}>
       <span>[ SESSION MEMORY — {sessionContext.length} answers tracked ]</span>
       <button onClick={() => setSessionContext([])} style={{ background: "transparent", border: "none", color: "#E8835A", cursor: "pointer", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem" }}>✕ Clear</button>
     </div>
-    <div style={{ color: "#555", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem", lineHeight: 1.6 }}>
+    <div style={{ color: "var(--n-555)", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem", lineHeight: 1.6 }}>
       AI Coach sekarang punya konteks {sessionContext.length} jawaban kandidat ini. Pattern analysis aktif.
     </div>
   </div>
 )}
         
-      <button onClick={() => window.print()} style={{ width: "100%", marginTop: "2rem", background: "#1A1A1A", border: "1px solid #2A2A2A", color: "#888", padding: "1rem", borderRadius: 4, cursor: "pointer", fontFamily: "'DM Mono', monospace", fontSize: "0.8rem", fontWeight: "bold", textTransform: "uppercase" }}>
+      <button onClick={() => window.print()} style={{ width: "100%", marginTop: "2rem", background: "var(--n-1a1a1a)", border: "1px solid var(--n-2a2a2a)", color: "var(--n-888)", padding: "1rem", borderRadius: 4, cursor: "pointer", fontFamily: "'DM Mono', monospace", fontSize: "0.8rem", fontWeight: "bold", textTransform: "uppercase" }}>
         📄 Print / Export Question Bank with Notes
       </button>
     </motion.div>

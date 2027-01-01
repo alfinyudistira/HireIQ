@@ -93,19 +93,19 @@ export function Calculator({ showToast, fireConfetti, recordEval }) {
   
   // Fungsi Pembuat Report Otomatis
   const getReport = () => {
-    if (!allFilled) return <div style={{ color: "#555", fontSize: "0.8rem", marginTop: "1rem" }}>Fill all competencies to generate AI report...</div>;
+    if (!allFilled) return <div style={{ color: "var(--n-555)", fontSize: "0.8rem", marginTop: "1rem" }}>Fill all competencies to generate AI report...</div>;
     
     const allSkills = [...COMPETENCIES.map(c => ({...c, score: scores[c.id]})), ...SOFT_SKILLS.map(c => ({...c, score: softScores[c.id]}))];
     const strengths = allSkills.filter(s => s.score >= 4).map(s => s.short);
     const weaknesses = allSkills.filter(s => s.score <= 2).map(s => s.short);
 
     return (
-      <div style={{ fontSize: "0.8rem", color: "#AAA", lineHeight: 1.6, textAlign: "left", marginTop: "1.5rem", padding: "1.2rem", background: "#0A0A0A", borderRadius: 8, border: "1px solid #222" }}>
-        <div style={{ color: "#C8A97E", fontFamily: "'DM Mono', monospace", marginBottom: "0.8rem", borderBottom: "1px solid #222", paddingBottom: "0.5rem" }}>
+      <div style={{ fontSize: "0.8rem", color: "var(--n-aaa)", lineHeight: 1.6, textAlign: "left", marginTop: "1.5rem", padding: "1.2rem", background: "var(--n-0a0a0a)", borderRadius: 8, border: "1px solid var(--n-222)" }}>
+        <div style={{ color: "var(--gold)", fontFamily: "'DM Mono', monospace", marginBottom: "0.8rem", borderBottom: "1px solid var(--n-222)", paddingBottom: "0.5rem" }}>
           [ AUTOMATED CANDIDATE ANALYSIS ]
         </div>
         <div style={{ marginBottom: "0.5rem" }}>
-          <strong style={{ color: "#DDD" }}>Profile:</strong> {candidateName || "Anonymous Candidate"}
+          <strong style={{ color: "var(--n-ddd)" }}>Profile:</strong> {candidateName || "Anonymous Candidate"}
         </div>
         <div style={{ marginBottom: "0.5rem" }}>
           <strong style={{ color: "#74C476" }}>💪 Core Strengths:</strong> {strengths.length > 0 ? strengths.join(", ") : "None identified."}
@@ -125,21 +125,21 @@ export function Calculator({ showToast, fireConfetti, recordEval }) {
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} style={{ maxWidth: 1100, margin: "0 auto" }}>
       <div style={{ marginBottom: "2rem" }}>
-        <p style={{ color: "#555", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: "0.5rem" }}>Module 01 — Core Evaluation</p>
-        <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(1.6rem, 4vw, 2.5rem)", color: "#F0EAE0", fontWeight: 700, margin: "0 0 1rem" }}>Candidate Fit & Value Calculator</h2>
+        <p style={{ color: "var(--n-555)", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem", letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: "0.5rem" }}>Module 01 — Core Evaluation</p>
+        <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(1.6rem, 4vw, 2.5rem)", color: "var(--n-f0eae0)", fontWeight: 700, margin: "0 0 1rem" }}>Candidate Fit & Value Calculator</h2>
       </div>
 
       {/* Bagian Atas: Nama & Salary */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "1.5rem", marginBottom: "2rem", background: "#111", border: "1px solid #1E1E1E", borderRadius: 8, padding: "1.5rem" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "1.5rem", marginBottom: "2rem", background: "var(--n-111)", border: "1px solid var(--n-1e1e1e)", borderRadius: 8, padding: "1.5rem" }}>
          <div>
-            <label style={{ display: "block", color: "#666", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "0.5rem" }}>Candidate Full Name</label>
+            <label style={{ display: "block", color: "var(--n-666)", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "0.5rem" }}>Candidate Full Name</label>
             <input value={candidateName} onChange={e => setCandidateName(e.target.value)} placeholder="e.g. John Doe"
-              style={{ background: "#141414", border: "1px solid #2A2A2A", borderRadius: 4, color: "#F0EAE0", padding: "0.75rem 1rem", fontFamily: "'DM Mono', monospace", fontSize: "0.85rem", width: "100%", boxSizing: "border-box" }} />
+              style={{ background: "var(--n-141414)", border: "1px solid var(--n-2a2a2a)", borderRadius: 4, color: "var(--n-f0eae0)", padding: "0.75rem 1rem", fontFamily: "'DM Mono', monospace", fontSize: "0.85rem", width: "100%", boxSizing: "border-box" }} />
          </div>
          <div>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.5rem" }}>
-                <label style={{ color: "#666", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", letterSpacing: "0.1em", textTransform: "uppercase" }}>Expected Monthly Salary (IDR)</label>
-                <span style={{ color: "#C8A97E", fontFamily: "'DM Mono', monospace", fontSize: "0.85rem", fontWeight: 700 }}>{formatIDR(expectedSalary)}</span>
+                <label style={{ color: "var(--n-666)", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", letterSpacing: "0.1em", textTransform: "uppercase" }}>Expected Monthly Salary (IDR)</label>
+                <span style={{ color: "var(--gold)", fontFamily: "'DM Mono', monospace", fontSize: "0.85rem", fontWeight: 700 }}>{formatIDR(expectedSalary)}</span>
             </div>
             <input 
               type="range" min="4000000" max="20000000" step="500000" 
@@ -154,14 +154,14 @@ export function Calculator({ showToast, fireConfetti, recordEval }) {
         {/* Bagian Kiri: Sliders Hard Skill & Soft Skill */}
         <div style={{ flex: "1 1 450px", display: "flex", flexDirection: "column", gap: "1.5rem" }}>
           
-          <div style={{ background: "#111", border: "1px solid #1E1E1E", borderRadius: 8, padding: "1.5rem" }}>
+          <div style={{ background: "var(--n-111)", border: "1px solid var(--n-1e1e1e)", borderRadius: 8, padding: "1.5rem" }}>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
-              <h3 style={{ color: "#888", fontFamily: "'DM Mono', monospace", fontSize: "0.8rem", textTransform: "uppercase", margin: 0 }}>Technical Competencies (Hard Skills)</h3>
+              <h3 style={{ color: "var(--n-888)", fontFamily: "'DM Mono', monospace", fontSize: "0.8rem", textTransform: "uppercase", margin: 0 }}>Technical Competencies (Hard Skills)</h3>
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                <div style={{ width: 60, height: 4, background: "#1A1A1A", borderRadius: 2, overflow: "hidden" }}>
+                <div style={{ width: 60, height: 4, background: "var(--n-1a1a1a)", borderRadius: 2, overflow: "hidden" }}>
                   <div style={{ width: `${(Object.keys(scores).length / COMPETENCIES.length) * 100}%`, height: "100%", background: allCoreFilled ? "#74C476" : "#C8A97E", transition: "width 0.3s" }} />
                 </div>
-                <span style={{ color: allCoreFilled ? "#74C476" : "#555", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem" }}>
+                <span style={{ color: allCoreFilled ? "#74C476" : "var(--n-555)", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem" }}>
                   {Object.keys(scores).length}/{COMPETENCIES.length}
                 </span>
               </div>
@@ -171,7 +171,7 @@ export function Calculator({ showToast, fireConfetti, recordEval }) {
               {COMPETENCIES.map(c => (
                 <div key={c.id}>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.4rem" }}>
-                    <span style={{ color: "#DDD", fontSize: "0.75rem", fontWeight: 500 }}>{c.icon} {c.short}</span>
+                    <span style={{ color: "var(--n-ddd)", fontSize: "0.75rem", fontWeight: 500 }}>{c.icon} {c.short}</span>
                     <span style={{ color: c.color, fontFamily: "'DM Mono', monospace", fontSize: "0.75rem", fontWeight: 700 }}>{scores[c.id] || 0}</span>
                   </div>
                   <input type="range" min="0" max="5" step="1" value={scores[c.id] || 0} onChange={e => setScores({ ...scores, [c.id]: parseInt(e.target.value) })} style={{ width: "100%", accentColor: c.color, cursor: "pointer" }} />
@@ -180,14 +180,14 @@ export function Calculator({ showToast, fireConfetti, recordEval }) {
             </div>
           </div>
 
-          <div style={{ background: "#111", border: "1px solid #1E1E1E", borderRadius: 8, padding: "1.5rem" }}>
+          <div style={{ background: "var(--n-111)", border: "1px solid var(--n-1e1e1e)", borderRadius: 8, padding: "1.5rem" }}>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
-              <h3 style={{ color: "#888", fontFamily: "'DM Mono', monospace", fontSize: "0.8rem", textTransform: "uppercase", margin: 0 }}>Culture Fit & Soft Skills</h3>
+              <h3 style={{ color: "var(--n-888)", fontFamily: "'DM Mono', monospace", fontSize: "0.8rem", textTransform: "uppercase", margin: 0 }}>Culture Fit & Soft Skills</h3>
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                <div style={{ width: 60, height: 4, background: "#1A1A1A", borderRadius: 2, overflow: "hidden" }}>
+                <div style={{ width: 60, height: 4, background: "var(--n-1a1a1a)", borderRadius: 2, overflow: "hidden" }}>
                   <div style={{ width: `${(Object.keys(softScores).length / SOFT_SKILLS.length) * 100}%`, height: "100%", background: allSoftFilled ? "#74C476" : "#C8A97E", transition: "width 0.3s" }} />
                 </div>
-                <span style={{ color: allSoftFilled ? "#74C476" : "#555", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem" }}>
+                <span style={{ color: allSoftFilled ? "#74C476" : "var(--n-555)", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem" }}>
                   {Object.keys(softScores).length}/{SOFT_SKILLS.length}
                 </span>
               </div>
@@ -197,7 +197,7 @@ export function Calculator({ showToast, fireConfetti, recordEval }) {
               {SOFT_SKILLS.map(c => (
                 <div key={c.id}>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.4rem" }}>
-                    <span style={{ color: "#DDD", fontSize: "0.75rem", fontWeight: 500 }}>{c.icon} {c.short}</span>
+                    <span style={{ color: "var(--n-ddd)", fontSize: "0.75rem", fontWeight: 500 }}>{c.icon} {c.short}</span>
                     <span style={{ color: c.color, fontFamily: "'DM Mono', monospace", fontSize: "0.75rem", fontWeight: 700 }}>{softScores[c.id] || 0}</span>
                   </div>
                   <input type="range" min="0" max="5" step="1" value={softScores[c.id] || 0} onChange={e => setSoftScores({ ...softScores, [c.id]: parseInt(e.target.value) })} style={{ width: "100%", accentColor: c.color, cursor: "pointer" }} />
@@ -209,21 +209,21 @@ export function Calculator({ showToast, fireConfetti, recordEval }) {
 
         {/* Bagian Kanan: Radar Chart & Report */}
         <div style={{ flex: "1 1 450px", display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-          <div style={{ background: "#111", border: "1px solid #1E1E1E", borderRadius: 8, padding: "1.5rem", height: 350, display: "flex", justifyContent: "center", alignItems: "center" }}>
+          <div style={{ background: "var(--n-111)", border: "1px solid var(--n-1e1e1e)", borderRadius: 8, padding: "1.5rem", height: 350, display: "flex", justifyContent: "center", alignItems: "center" }}>
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart cx="50%" cy="50%" outerRadius="65%" data={radarData}>
-                <PolarGrid stroke="#333" />
-                <PolarAngleAxis dataKey="subject" tick={{ fill: '#888', fontSize: 10, fontFamily: "'DM Mono', monospace" }} />
+                <PolarGrid stroke="var(--n-333)" />
+                <PolarAngleAxis dataKey="subject" tick={{ fill: 'var(--n-888)', fontSize: 10, fontFamily: "'DM Mono', monospace" }} />
                 <PolarRadiusAxis angle={30} domain={[0, 5]} tick={{ fill: 'transparent' }} axisLine={false} tickLine={false} />
-                <Radar name="Ideal Target" dataKey="Ideal" stroke="#555" fill="#555" fillOpacity={0.1} />
+                <Radar name="Ideal Target" dataKey="Ideal" stroke="var(--n-555)" fill="var(--n-555)" fillOpacity={0.1} />
                 <Radar name="Candidate Eval" dataKey="Candidate" stroke="#C8A97E" fill="#C8A97E" fillOpacity={0.6} />
-                <Tooltip contentStyle={{ backgroundColor: '#1A1A1A', border: '1px solid #333', borderRadius: '8px', color: '#FFF', fontSize: '0.8rem' }} />
+                <Tooltip contentStyle={{ backgroundColor: 'var(--n-1a1a1a)', border: '1px solid var(--n-333)', borderRadius: '8px', color: 'var(--n-fff)', fontSize: '0.8rem' }} />
               </RadarChart>
             </ResponsiveContainer>
           </div>
 
-          <motion.div animate={{ borderColor: finalDecisionColor }} style={{ background: "#111", border: "2px solid #1E1E1E", borderRadius: 8, padding: "1.5rem", textAlign: "center" }}>
-            <div style={{ color: "#555", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "0.5rem" }}>Final Recommendation</div>
+          <motion.div animate={{ borderColor: finalDecisionColor }} style={{ background: "var(--n-111)", border: "2px solid var(--n-1e1e1e)", borderRadius: 8, padding: "1.5rem", textAlign: "center" }}>
+            <div style={{ color: "var(--n-555)", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "0.5rem" }}>Final Recommendation</div>
             <div style={{ color: finalDecisionColor, fontFamily: "'Playfair Display', serif", fontSize: "2.5rem", fontWeight: 700, margin: "0.5rem 0" }}>
               {allFilled ? decision.score.toFixed(2) : "—"}
             </div>
@@ -236,14 +236,14 @@ export function Calculator({ showToast, fireConfetti, recordEval }) {
 
                         {/* Predictive ROI Engine UI */}
             {allFilled && (
-              <div style={{ background: "#0A0A0A", border: "1px solid #1E1E1E", borderRadius: 8, padding: "1.2rem", marginTop: "1rem", textAlign: "left", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
-                <div style={{ borderRight: "1px solid #222" }}>
-                  <div style={{ color: "#888", fontSize: "0.65rem", textTransform: "uppercase", fontFamily: "'DM Mono', monospace", marginBottom: "0.2rem" }}>Est. Break-Even</div>
-                  <div style={{ color: "#C8A97E", fontSize: "1.5rem", fontWeight: "bold", fontFamily: "'Playfair Display', serif" }}>{breakEven} <span style={{ fontSize: "0.8rem", fontFamily: "'DM Mono', monospace", fontWeight: "normal", color: "#666" }}>Months</span></div>
+              <div style={{ background: "var(--n-0a0a0a)", border: "1px solid var(--n-1e1e1e)", borderRadius: 8, padding: "1.2rem", marginTop: "1rem", textAlign: "left", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+                <div style={{ borderRight: "1px solid var(--n-222)" }}>
+                  <div style={{ color: "var(--n-888)", fontSize: "0.65rem", textTransform: "uppercase", fontFamily: "'DM Mono', monospace", marginBottom: "0.2rem" }}>Est. Break-Even</div>
+                  <div style={{ color: "var(--gold)", fontSize: "1.5rem", fontWeight: "bold", fontFamily: "'Playfair Display', serif" }}>{breakEven} <span style={{ fontSize: "0.8rem", fontFamily: "'DM Mono', monospace", fontWeight: "normal", color: "var(--n-666)" }}>Months</span></div>
                 </div>
                 <div style={{ paddingLeft: "0.5rem" }}>
-                  <div style={{ color: "#888", fontSize: "0.65rem", textTransform: "uppercase", fontFamily: "'DM Mono', monospace", marginBottom: "0.2rem" }}>1-Year Retention</div>
-                  <div style={{ color: "#74C476", fontSize: "1.5rem", fontWeight: "bold", fontFamily: "'Playfair Display', serif" }}>{retention}<span style={{ fontSize: "1rem", fontWeight: "normal", color: "#666" }}>%</span></div>
+                  <div style={{ color: "var(--n-888)", fontSize: "0.65rem", textTransform: "uppercase", fontFamily: "'DM Mono', monospace", marginBottom: "0.2rem" }}>1-Year Retention</div>
+                  <div style={{ color: "#74C476", fontSize: "1.5rem", fontWeight: "bold", fontFamily: "'Playfair Display', serif" }}>{retention}<span style={{ fontSize: "1rem", fontWeight: "normal", color: "var(--n-666)" }}>%</span></div>
                 </div>
               </div>
             )}
@@ -315,12 +315,12 @@ export function Calculator({ showToast, fireConfetti, recordEval }) {
     setScores({}); 
     setSoftScores({});
   }}
-  style={{ width: "100%", marginTop: "0.75rem", background: allFilled ? "#1A2A1A" : "transparent", border: `1px solid ${allFilled ? "#74C476" : "#2A2A2A"}`, color: allFilled ? "#74C476" : "#555", padding: "0.75rem", borderRadius: 4, cursor: allFilled ? "pointer" : "not-allowed", fontFamily: "'DM Mono', monospace", fontSize: "0.75rem" }}>
+  style={{ width: "100%", marginTop: "0.75rem", background: allFilled ? "var(--n-1a2a1a)" : "transparent", border: `1px solid ${allFilled ? "#74C476" : "var(--n-2a2a2a)"}`, color: allFilled ? "#74C476" : "var(--n-555)", padding: "0.75rem", borderRadius: 4, cursor: allFilled ? "pointer" : "not-allowed", fontFamily: "'DM Mono', monospace", fontSize: "0.75rem" }}>
   + Save & Compare Next Candidate
 </button>
 
 <button onClick={() => { setCandidateName(""); setExpectedSalary(8000000); setScores({}); setSoftScores({}); }} 
-  style={{ width: "100%", marginTop: "0.5rem", background: "transparent", border: "1px solid #2A2A2A", color: "#555", padding: "0.75rem", borderRadius: 4, cursor: "pointer", fontFamily: "'DM Mono', monospace", fontSize: "0.75rem" }}>
+  style={{ width: "100%", marginTop: "0.5rem", background: "transparent", border: "1px solid var(--n-2a2a2a)", color: "var(--n-555)", padding: "0.75rem", borderRadius: 4, cursor: "pointer", fontFamily: "'DM Mono', monospace", fontSize: "0.75rem" }}>
   ↺ Reset Without Saving
 </button>
 
@@ -329,20 +329,20 @@ export function Calculator({ showToast, fireConfetti, recordEval }) {
   </div>
 
   {savedCandidates.length > 0 && (
-    <div style={{ marginTop: "3rem", borderTop: "1px dashed #333", paddingTop: "2rem" }}>
+    <div style={{ marginTop: "3rem", borderTop: "1px dashed var(--n-333)", paddingTop: "2rem" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
         <div>
-          <div style={{ color: "#555", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem", letterSpacing: "0.12em", textTransform: "uppercase" }}>Comparison Pool</div>
-          <h3 style={{ color: "#F0EAE0", fontFamily: "'Playfair Display', serif", fontSize: "1.5rem", margin: "0.25rem 0 0" }}>Candidate Shortlist</h3>
+          <div style={{ color: "var(--n-555)", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem", letterSpacing: "0.12em", textTransform: "uppercase" }}>Comparison Pool</div>
+          <h3 style={{ color: "var(--n-f0eae0)", fontFamily: "'Playfair Display', serif", fontSize: "1.5rem", margin: "0.25rem 0 0" }}>Candidate Shortlist</h3>
         </div>
         <div style={{ display: "flex", gap: "0.75rem" }}>
           <button
             onClick={() => setShowComparison(true)}
             disabled={savedCandidates.length < 2}
-            style={{ background: savedCandidates.length >= 2 ? "#1A2A3A" : "transparent", border: `1px solid ${savedCandidates.length >= 2 ? "#6BAED6" : "#2A2A2A"}`, color: savedCandidates.length >= 2 ? "#6BAED6" : "#444", padding: "0.5rem 1rem", borderRadius: 4, cursor: savedCandidates.length >= 2 ? "pointer" : "not-allowed", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem", fontWeight: 700 }}>
+            style={{ background: savedCandidates.length >= 2 ? "#1A2A3A" : "transparent", border: `1px solid ${savedCandidates.length >= 2 ? "#6BAED6" : "var(--n-2a2a2a)"}`, color: savedCandidates.length >= 2 ? "#6BAED6" : "var(--n-444)", padding: "0.5rem 1rem", borderRadius: 4, cursor: savedCandidates.length >= 2 ? "pointer" : "not-allowed", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem", fontWeight: 700 }}>
             ⚡ Compare Head-to-Head
           </button>
-          <button onClick={() => setSavedCandidates([])} style={{ background: "transparent", border: "1px solid #2A2A2A", color: "#555", padding: "0.5rem 1rem", borderRadius: 4, cursor: "pointer", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem" }}>
+          <button onClick={() => setSavedCandidates([])} style={{ background: "transparent", border: "1px solid var(--n-2a2a2a)", color: "var(--n-555)", padding: "0.5rem 1rem", borderRadius: 4, cursor: "pointer", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem" }}>
             Clear All
           </button>
         </div>
@@ -350,9 +350,9 @@ export function Calculator({ showToast, fireConfetti, recordEval }) {
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: "'DM Mono', monospace", fontSize: "0.78rem" }}>
           <thead>
-            <tr style={{ borderBottom: "1px solid #2A2A2A" }}>
+            <tr style={{ borderBottom: "1px solid var(--n-2a2a2a)" }}>
               {["Rank", "Candidate", "Weighted Score", "Expected Salary", "Recommendation"].map(h => (
-                <th key={h} style={{ color: "#555", textAlign: "left", padding: "0.75rem 1rem", textTransform: "uppercase", fontSize: "0.65rem", letterSpacing: "0.08em" }}>{h}</th>
+                <th key={h} style={{ color: "var(--n-555)", textAlign: "left", padding: "0.75rem 1rem", textTransform: "uppercase", fontSize: "0.65rem", letterSpacing: "0.08em" }}>{h}</th>
               ))}
             </tr>
           </thead>
@@ -360,16 +360,16 @@ export function Calculator({ showToast, fireConfetti, recordEval }) {
             {[...savedCandidates]
               .sort((a, b) => b.score - a.score)
               .map((c, i) => (
-                <tr key={i} style={{ borderBottom: "1px solid #1A1A1A", background: i === 0 ? "#0F1A0F" : "transparent" }}>
-                  <td style={{ padding: "1rem", color: i === 0 ? "#74C476" : "#555" }}>
+                <tr key={i} style={{ borderBottom: "1px solid var(--n-1a1a1a)", background: i === 0 ? "var(--n-0f1a0f)" : "transparent" }}>
+                  <td style={{ padding: "1rem", color: i === 0 ? "#74C476" : "var(--n-555)" }}>
                     {i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`}
                   </td>
-                  <td style={{ padding: "1rem", color: "#F0EAE0", fontWeight: i === 0 ? 700 : 400 }}>{c.name}</td>
+                  <td style={{ padding: "1rem", color: "var(--n-f0eae0)", fontWeight: i === 0 ? 700 : 400 }}>{c.name}</td>
                   <td style={{ padding: "1rem" }}>
                     <span style={{ color: c.color, fontSize: "1.1rem", fontWeight: 700 }}>{c.score.toFixed(2)}</span>
-                    <span style={{ color: "#444", fontSize: "0.7rem" }}> / 5.00</span>
+                    <span style={{ color: "var(--n-444)", fontSize: "0.7rem" }}> / 5.00</span>
                   </td>
-                  <td style={{ padding: "1rem", color: "#888" }}>
+                  <td style={{ padding: "1rem", color: "var(--n-888)" }}>
                     {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(c.salary)}
                   </td>
                   <td style={{ padding: "1rem" }}>
@@ -385,7 +385,7 @@ export function Calculator({ showToast, fireConfetti, recordEval }) {
             <button 
         onClick={downloadCSV} 
         style={{ marginTop: "1.5rem", width: "100%", background: "transparent", border: "1px solid #6BAED6", color: "#6BAED6", padding: "0.8rem 1rem", borderRadius: 4, cursor: "pointer", fontFamily: "'DM Mono', monospace", fontSize: "0.75rem", fontWeight: "bold", textTransform: "uppercase", transition: "all 0.3s" }}
-        onMouseOver={(e) => { e.target.style.background = "#6BAED6"; e.target.style.color = "#000"; }}
+        onMouseOver={(e) => { e.target.style.background = "#6BAED6"; e.target.style.color = "var(--n-000)"; }}
         onMouseOut={(e) => { e.target.style.background = "transparent"; e.target.style.color = "#6BAED6"; }}
       >
         📥 Download Data as CSV (Excel)
@@ -394,8 +394,8 @@ export function Calculator({ showToast, fireConfetti, recordEval }) {
   )}
 
       {savedCandidates.length >= 2 && (
-        <div style={{ marginTop: "2rem", background: "#0A0A0A", border: "1px solid #1E1E1E", borderRadius: 8, padding: "2rem" }}>
-          <div style={{ color: "#C8A97E", fontFamily: "'DM Mono', monospace", fontSize: "0.75rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "1.5rem", borderBottom: "1px solid #222", paddingBottom: "0.5rem" }}>
+        <div style={{ marginTop: "2rem", background: "var(--n-0a0a0a)", border: "1px solid var(--n-1e1e1e)", borderRadius: 8, padding: "2rem" }}>
+          <div style={{ color: "var(--gold)", fontFamily: "'DM Mono', monospace", fontSize: "0.75rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "1.5rem", borderBottom: "1px solid var(--n-222)", paddingBottom: "0.5rem" }}>
             [ COMPETENCY COMPARISON CHART ]
           </div>
                     <ResponsiveContainer width="100%" height={300}>
@@ -403,10 +403,10 @@ export function Calculator({ showToast, fireConfetti, recordEval }) {
               name: c.short,
               ...Object.fromEntries(savedCandidates.map((cand, i) => [`${cand.name.split(" ")[0]} #${i + 1}`, cand.scores[c.id] || 0]))
             }))} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1A1A1A" vertical={false} />
-              <XAxis dataKey="name" tick={{ fill: '#666', fontSize: 10, fontFamily: "'DM Mono', monospace" }} axisLine={false} tickLine={false} />
-              <YAxis domain={[0, 5]} tick={{ fill: '#444', fontSize: 10 }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={{ backgroundColor: '#0D0D0D', border: '1px solid #333', borderRadius: 8, fontFamily: "'DM Mono', monospace", fontSize: '0.75rem' }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--n-1a1a1a)" vertical={false} />
+              <XAxis dataKey="name" tick={{ fill: 'var(--n-666)', fontSize: 10, fontFamily: "'DM Mono', monospace" }} axisLine={false} tickLine={false} />
+              <YAxis domain={[0, 5]} tick={{ fill: 'var(--n-444)', fontSize: 10 }} axisLine={false} tickLine={false} />
+              <Tooltip contentStyle={{ backgroundColor: 'var(--n-0d0d0d)', border: '1px solid var(--n-333)', borderRadius: 8, fontFamily: "'DM Mono', monospace", fontSize: '0.75rem' }} />
               <Legend wrapperStyle={{ fontFamily: "'DM Mono', monospace", fontSize: '0.72rem' }} />
               {savedCandidates.map((cand, i) => (
                 <Bar key={i} dataKey={`${cand.name.split(" ")[0]} #${i + 1}`} fill={["#C8A97E","#74C476","#6BAED6","#9B8EC4","#E8835A"][i % 5]} radius={[3,3,0,0]} />
@@ -416,30 +416,30 @@ export function Calculator({ showToast, fireConfetti, recordEval }) {
         </div>
       )}
 
-      <div style={{ marginTop: "3rem", background: "#0A0A0A", border: "1px solid #1E1E1E", borderRadius: 8, padding: "2rem" }}>
-        <div style={{ color: "#C8A97E", fontFamily: "'DM Mono', monospace", fontSize: "0.75rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "1.5rem", borderBottom: "1px solid #222", paddingBottom: "0.5rem" }}>
+      <div style={{ marginTop: "3rem", background: "var(--n-0a0a0a)", border: "1px solid var(--n-1e1e1e)", borderRadius: 8, padding: "2rem" }}>
+        <div style={{ color: "var(--gold)", fontFamily: "'DM Mono', monospace", fontSize: "0.75rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "1.5rem", borderBottom: "1px solid var(--n-222)", paddingBottom: "0.5rem" }}>
           [ SCIENCE REFERENCE — Validity Coefficients (Schmidt & Hunter, 2016) ]
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "1rem" }}>
           {[
             { method: "Work Sample Tests", coef: 0.54, color: "#74C476", note: "Used in Round 2" },
-            { method: "Structured Interview", coef: 0.51, color: "#C8A97E", note: "All 3 rounds" },
+            { method: "Structured Interview", coef: 0.51, color: "var(--gold)", note: "All 3 rounds" },
             { method: "Cognitive Ability", coef: 0.51, color: "#9B8EC4", note: "Case study proxy" },
             { method: "Resume Screening", coef: 0.18, color: "#E8C35A", note: "Baseline only" },
             { method: "Years of Experience", coef: 0.16, color: "#E8835A", note: "Not predictive" },
             { method: "Reference Checks", coef: 0.26, color: "#6BAED6", note: "Supplementary" },
           ].map(d => (
-            <div key={d.method} style={{ background: "#111", border: `1px solid ${d.color}22`, borderRadius: 6, padding: "1.25rem", textAlign: "center" }}>
+            <div key={d.method} style={{ background: "var(--n-111)", border: `1px solid ${d.color}22`, borderRadius: 6, padding: "1.25rem", textAlign: "center" }}>
               <div style={{ color: d.color, fontFamily: "'Playfair Display', serif", fontSize: "2rem", fontWeight: 700 }}>{d.coef}</div>
-              <div style={{ color: "#DDD", fontSize: "0.78rem", fontWeight: 500, margin: "0.4rem 0 0.25rem" }}>{d.method}</div>
-              <div style={{ color: "#555", fontFamily: "'DM Mono', monospace", fontSize: "0.62rem" }}>{d.note}</div>
-              <div style={{ marginTop: "0.75rem", height: 4, background: "#1A1A1A", borderRadius: 2, overflow: "hidden" }}>
+              <div style={{ color: "var(--n-ddd)", fontSize: "0.78rem", fontWeight: 500, margin: "0.4rem 0 0.25rem" }}>{d.method}</div>
+              <div style={{ color: "var(--n-555)", fontFamily: "'DM Mono', monospace", fontSize: "0.62rem" }}>{d.note}</div>
+              <div style={{ marginTop: "0.75rem", height: 4, background: "var(--n-1a1a1a)", borderRadius: 2, overflow: "hidden" }}>
                 <div style={{ width: `${d.coef * 100}%`, height: "100%", background: d.color, borderRadius: 2 }} />
               </div>
             </div>
           ))}
         </div>
-        <div style={{ marginTop: "1rem", color: "#444", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", textAlign: "center" }}>
+        <div style={{ marginTop: "1rem", color: "var(--n-444)", fontFamily: "'DM Mono', monospace", fontSize: "0.65rem", textAlign: "center" }}>
           Validity coefficient = correlation between selection method and actual job performance (0 = none, 1 = perfect)
         </div>
       </div>

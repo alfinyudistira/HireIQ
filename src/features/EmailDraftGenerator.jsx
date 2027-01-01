@@ -1,3 +1,4 @@
+import { aiFetch } from "../enhance/ai.js";
 import { roleName } from "../role.js";
 import { useState } from "react";
 import { motion } from "framer-motion";
@@ -25,7 +26,7 @@ export function EmailDraftGenerator({ candidateName, decision, decisionColor, sc
     };
 
     try {
-      const response = await fetch("/api/claude", {
+      const response = await aiFetch("/api/claude", {
   method: "POST",
   headers: { 
     "Content-Type": "application/json",
@@ -52,8 +53,8 @@ export function EmailDraftGenerator({ candidateName, decision, decisionColor, sc
   };
 
   return (
-    <div style={{ background: "#0A0A0A", border: "1px solid #1E1E1E", borderRadius: 8, padding: "1.5rem", marginBottom: "1rem", textAlign: "left" }}>
-      <div style={{ color: "#6BAED6", fontFamily: "'DM Mono', monospace", fontSize: "0.75rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "1rem", borderBottom: "1px solid #222", paddingBottom: "0.5rem" }}>
+    <div style={{ background: "var(--n-0a0a0a)", border: "1px solid var(--n-1e1e1e)", borderRadius: 8, padding: "1.5rem", marginBottom: "1rem", textAlign: "left" }}>
+      <div style={{ color: "#6BAED6", fontFamily: "'DM Mono', monospace", fontSize: "0.75rem", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "1rem", borderBottom: "1px solid var(--n-222)", paddingBottom: "0.5rem" }}>
         [ EMAIL DRAFT GENERATOR ]
       </div>
 
@@ -64,21 +65,21 @@ export function EmailDraftGenerator({ candidateName, decision, decisionColor, sc
           { id: "followup", label: "🔄 Follow-up", show: true },
         ].filter(t => t.show).map(t => (
           <button key={t.id} onClick={() => { setEmailType(t.id); setDraft(""); }}
-            style={{ background: emailType === t.id ? "#6BAED6" : "#111", border: `1px solid ${emailType === t.id ? "#6BAED6" : "#333"}`, color: emailType === t.id ? "#0D0D0D" : "#888", padding: "0.5rem 0.9rem", borderRadius: 4, cursor: "pointer", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem", fontWeight: emailType === t.id ? 700 : 400 }}
+            style={{ background: emailType === t.id ? "#6BAED6" : "var(--n-111)", border: `1px solid ${emailType === t.id ? "#6BAED6" : "var(--n-333)"}`, color: emailType === t.id ? "#0D0D0D" : "var(--n-888)", padding: "0.5rem 0.9rem", borderRadius: 4, cursor: "pointer", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem", fontWeight: emailType === t.id ? 700 : 400 }}
           >{t.label}</button>
         ))}
       </div>
 
       <button onClick={generateEmail} disabled={loading}
-        style={{ width: "100%", background: loading ? "#111" : "#1A2A3A", border: `1px solid ${loading ? "#333" : "#6BAED6"}`, color: loading ? "#555" : "#6BAED6", padding: "0.75rem", borderRadius: 4, cursor: loading ? "not-allowed" : "pointer", fontFamily: "'DM Mono', monospace", fontSize: "0.78rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "1rem" }}
+        style={{ width: "100%", background: loading ? "var(--n-111)" : "#1A2A3A", border: `1px solid ${loading ? "var(--n-333)" : "#6BAED6"}`, color: loading ? "var(--n-555)" : "#6BAED6", padding: "0.75rem", borderRadius: 4, cursor: loading ? "not-allowed" : "pointer", fontFamily: "'DM Mono', monospace", fontSize: "0.78rem", fontWeight: 700, textTransform: "uppercase", marginBottom: "1rem" }}
       >
         {loading ? "⏳ Drafting Email..." : "✨ Generate Email Draft"}
       </button>
 
       {draft && (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-          style={{ background: "#111", border: "1px solid #6BAED644", borderRadius: 6, padding: "1.25rem" }}>
-          <pre style={{ color: "#CCC", fontSize: "0.8rem", lineHeight: 1.7, whiteSpace: "pre-wrap", fontFamily: "'DM Mono', monospace", margin: "0 0 1rem" }}>{draft}</pre>
+          style={{ background: "var(--n-111)", border: "1px solid #6BAED644", borderRadius: 6, padding: "1.25rem" }}>
+          <pre style={{ color: "var(--n-ccc)", fontSize: "0.8rem", lineHeight: 1.7, whiteSpace: "pre-wrap", fontFamily: "'DM Mono', monospace", margin: "0 0 1rem" }}>{draft}</pre>
           <button onClick={handleCopy}
             style={{ background: copied ? "#74C476" : "transparent", border: `1px solid ${copied ? "#74C476" : "#6BAED6"}`, color: copied ? "#0D0D0D" : "#6BAED6", padding: "0.5rem 1rem", borderRadius: 4, cursor: "pointer", fontFamily: "'DM Mono', monospace", fontSize: "0.7rem", fontWeight: copied ? 700 : 400, transition: "all 0.3s" }}
           >
