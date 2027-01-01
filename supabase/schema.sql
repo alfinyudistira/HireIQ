@@ -21,4 +21,4 @@ create policy "hanya tim" on public.candidates for all to authenticated
   using (public.is_member()) with check (public.is_member());
 
 -- GANTI dengan email kamu (tambah baris untuk anggota tim)
-insert into public.team_members (email) values ('email-kamu@contoh.com');
+insert into public.team_members (email) values ('alvinyoalvin44@gmail.com');
