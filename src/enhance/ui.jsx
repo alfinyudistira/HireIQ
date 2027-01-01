@@ -3,7 +3,7 @@ import { motion, useMotionValue, useSpring, useReducedMotion } from 'framer-moti
 import { validStats, toCSV } from './stats.js'
 import './theme.css'
 
-const TABS = [['pipeline','🧲','Talent Pipeline'],['calculator','⚡','Fit Calculator'],['funnel','🔻','Hiring Funnel'],['salary','💴','Salary Bench'],['scorecard','📋','Scorecard'],['di','🌐','D&I Dashboard'],['onboarding','🗓','Onboarding'],['questions','💬','Question Bank'],['bi','📈','Executive BI']]
+const TABS = [['jobs','📣','Lowongan'],['pipeline','🧲','Talent Pipeline'],['calculator','⚡','Fit Calculator'],['funnel','🔻','Hiring Funnel'],['salary','💴','Salary Bench'],['scorecard','📋','Scorecard'],['di','🌐','D&I Dashboard'],['onboarding','🗓','Onboarding'],['questions','💬','Question Bank'],['bi','📈','Executive BI']]
 
 export function Sidebar({ active, setActive }) {
   const [min, setMin] = useState(() => window.innerWidth < 800)

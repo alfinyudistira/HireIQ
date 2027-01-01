@@ -43,3 +43,19 @@ export function fromCSV(text) {
   const [head, ...body] = rows
   return body.map(r => Object.fromEntries(head.map((h, i) => [h.trim().toLowerCase(), r[i]])))
 }
+
+const PATH = ['Applied', 'Screening', 'Interview', 'Offer', 'Hired']
+export function analytics(list, now = Date.now()) {
+  // Kandidat Rejected tidak ikut corong karena tahap terakhirnya tidak dicatat
+  const active = list.filter(c => c.stage !== 'Rejected')
+  const funnel = PATH.map((stage, i) => {
+    const reached = active.filter(c => PATH.indexOf(c.stage) >= i).length
+    return { stage, reached, pct: active.length ? Math.round(reached / active.length * 100) : 0 }
+  })
+  const sources = SOURCES.map(source => {
+    const all = list.filter(c => c.source === source)
+    return { source, total: all.length, avg: all.length ? +(all.reduce((a, c) => a + c.score, 0) / all.length).toFixed(1) : 0, hired: all.filter(c => c.stage === 'Hired').length }
+  }).filter(s => s.total)
+  const todo = list.filter(c => isStale(c, now)).sort((a, b) => a.since - b.since).slice(0, 5)
+  return { funnel, sources, todo, rejected: list.length - active.length }
+}
